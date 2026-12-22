@@ -1,0 +1,9 @@
+node_modules/
+dist/
+artifacts/
+video/
+masaliq-site.zip
+debug.log
+*.log
+.DS_Store
+Thumbs.db

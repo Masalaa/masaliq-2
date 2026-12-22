@@ -1,0 +1,55 @@
+{
+  "sourceVideo": "masala_4k60.mp4",
+  "sourceWidth": 3840,
+  "sourceHeight": 2160,
+  "sourceFps": 60,
+  "sourceDurationSec": 10.0,
+  "trimmedEndSec": 8.5,
+  "fps": 20,
+  "frameCount": 171,
+  "aspectRatio": 1.7777777777777777,
+  "format": "webp",
+  "quality": 75,
+  "pattern": "/frames/{width}/{index}.webp",
+  "padLength": 4,
+  "widths": [
+    1920,
+    1280,
+    768
+  ],
+  "sizes": {
+    "1920": {
+      "width": 1920,
+      "height": 1080,
+      "bytes": 13229544,
+      "megabytes": 12.62,
+      "avgFrameKB": 75.6
+    },
+    "1280": {
+      "width": 1280,
+      "height": 720,
+      "bytes": 8167028,
+      "megabytes": 7.79,
+      "avgFrameKB": 46.6
+    },
+    "768": {
+      "width": 768,
+      "height": 432,
+      "bytes": 4145334,
+      "megabytes": 3.95,
+      "avgFrameKB": 23.7
+    }
+  },
+  "watermarkRepair": {
+    "found": true,
+    "description": "Pre-existing baked-in rectangular delogo blur smear on bottom-right marble countertop repaired via Coons border illumination + neighboring marble texture.",
+    "sourceBox": [
+      3404,
+      1716,
+      3578,
+      1898
+    ],
+    "beforeAfterImage": "artifacts/watermark-before-after.png"
+  },
+  "backgroundColor": "#101712"
+}
