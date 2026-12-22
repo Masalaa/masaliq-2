@@ -1,7 +1,7 @@
 :root {
-  --bg: #0f1712;
-  --bg-elevated: #141f18;
-  --bg-surface: #18251c;
+  --bg: #111714;
+  --bg-elevated: #151d18;
+  --bg-surface: #1a241e;
   --border: rgba(216, 188, 120, 0.2);
   --border-strong: rgba(216, 188, 120, 0.42);
   --text: #f1ebdc;
@@ -195,10 +195,22 @@ a {
   overflow: hidden;
 }
 
-.scroll-hero__canvas {
+.scroll-hero__media {
   display: block;
   inline-size: 100%;
   block-size: 100%;
+  background-color: var(--bg);
+  /* Full-bleed edge-to-edge on laptop/desktop screens; anchor top so gold emblem stays clear of navbar */
+  object-fit: cover;
+  object-position: 50% 0%;
+}
+
+/* Portrait phones: keep all five pouches uncropped */
+@media (max-aspect-ratio: 11/10) {
+  .scroll-hero__media {
+    object-fit: contain;
+    object-position: 50% 50%;
+  }
 }
 
 .scroll-hero__prompt {

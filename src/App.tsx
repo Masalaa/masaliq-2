@@ -30,8 +30,9 @@ export function App() {
   const [activeSection, setActiveSection] = useState<string>('home');
 
   useEffect(() => {
+    setNavVisible(reducedMotion);
     if (reducedMotion) {
-      setNavVisible(true);
+      setBelowHero(false);
     }
   }, [reducedMotion]);
 

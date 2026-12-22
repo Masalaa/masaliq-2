@@ -1,0 +1,28 @@
+{
+  "videoSrc": "/hero/masaliq-hero-1080.mp4",
+  "posterStart": "/hero/poster-start.webp",
+  "posterEnd": "/hero/poster-end.webp",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "frameCount": 192,
+  "durationSec": 8.0,
+  "gop": 12,
+  "bFrames": 0,
+  "mp4Bytes": 5562184,
+  "posterStartBytes": 151016,
+  "posterEndBytes": 205498,
+  "totalDesktopBytes": 5713200,
+  "totalDesktopMB": 5.71,
+  "backgroundColor": "#111714",
+  "watermarkRepair": {
+    "found": true,
+    "roiBox": [
+      1796,
+      964,
+      1906,
+      1076
+    ],
+    "beforeAfterImage": "artifacts/watermark-before-after.png"
+  }
+}

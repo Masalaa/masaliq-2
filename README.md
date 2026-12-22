@@ -6,20 +6,13 @@ A lightweight, production-ready React + Vite + Canvas 2D scroll-driven landing p
 
 - **React 19 + TypeScript + Vite 6**
 - **Plain CSS** (`src/styles/main.css`)
-- **Canvas 2D scroll player** (`src/components/ScrollHero.tsx`)
-  - 400vh scroll container with a sticky full-viewport canvas (`100dvh`).
-  - Time-based exponential smoothing inside `requestAnimationFrame`.
-  - Passive scroll & resize listeners; zero React state updates per scroll event.
-  - `"contain"` image fitting with edge blending into `#0f1712` so no packet or logo is cut off.
-  - Respects `devicePixelRatio` without upscaling past the selected frame's native width.
+- **Scroll-driven 1080p `<video>` hero** (`src/components/ScrollHero.tsx`)
+  - 400vh scroll container with a sticky full-viewport video (`100dvh`).
+  - Full-bleed `object-fit: cover` (`object-position: 50% 0%`) on laptop/desktop screens (zero dark sidebars, top gold emblem kept clear of the navbar); `object-fit: contain` on portrait phones so all five pouches remain uncropped.
+  - Watermark-free **1920×1080, 24 fps, 192-frame**, B-frame-free short-GOP (`-g 12 -bf 0`) H.264 MP4 (`5.56 MB`) + instant `1920×1080` WebP start poster (`151 KB`) = **`5.71 MB` total active delivery (< 6 MB)**.
+  - Frame-rate-independent exponential smoothing inside `requestAnimationFrame` with seek coalescing (`!video.seeking` + `seeked` chaining), passive scroll & resize listeners, and zero React state updates per scroll event.
   - Pauses the loop automatically via `IntersectionObserver` when scrolled off-screen.
-- **Progressive frame loader** (`src/lib/frameLoader.ts`)
-  - Immediate poster draw (`0000.webp`) so the canvas is never blank.
-  - Loads endpoints, then every 8th frame, 4th, 2nd, and remaining frames (capped at 6 parallel requests, prioritizing frames near the current scroll position).
-  - Keeps up to ~30 decoded `ImageBitmap`s near the playhead and calls `.close()` on evicted bitmaps.
-  - Retries failed requests twice; falls back to the nearest loaded frame if a frame is missing.
-  - On `Save-Data` or slow connections (`slow-2g`, `2g`, `3g`), caps width at `1280px` (or smaller) and stops loading at every 4th frame.
-- **Reduced motion**: Under `prefers-reduced-motion: reduce`, renders the settled final frame as a static `<img>` and shows the navigation bar and sections immediately.
+- **Reduced motion**: Under `prefers-reduced-motion: reduce`, renders the settled final frame (`public/hero/poster-end.webp`) as a static `<img>` and shows the navigation bar and sections immediately.
 - **Single content file**: All editable text lives in `src/content/siteContent.ts`.
 
 ## Local Development
@@ -38,17 +31,26 @@ npm run preview
 
 ## Re-extracting Frames
 
-The pre-extracted frame sets are already committed in `public/frames/`. To regenerate them from `masala_4k60.mp4` (requires `ffmpeg`, `ffprobe`, Python 3, `numpy`, and `Pillow`):
+The pre-extracted frame sets are already committed in `public/frames/`. To regenerate them from `video/Spice_product_reveal_commercial_bf4a1589_1080p.mp4` (requires `ffmpeg`, `ffprobe`, Python 3, `numpy`, and `Pillow`):
 
 ```bash
 npm run extract-frames
 ```
 
 `scripts/extract-frames.py`:
-- Leaves `masala_4k60.mp4` untouched.
-- Trims the static ending at **8.5 s** (171 frames at 20 fps: `0000.webp`–`0170.webp`).
-- Repairs a pre-existing baked-in rectangular `delogo` smear on the bottom-right marble countertop before downscaling (before/after saved to `artifacts/watermark-before-after.png`).
-- Encodes WebP quality `75` via `ffmpeg` (`libwebp`) at widths `1920`, `1280`, and `768`, and writes `public/frames/manifest.json`.
+- Leaves the source video untouched.
+- Removes the bottom-right Veo sparkle star and `"Veo"` wordmark across all **192** frames using a connected-component mask, harmonic illumination fill, adjacent dark-stone micro-grain, and dark-pod occluder preservation (before/after saved to `artifacts/watermark-before-after.png`).
+- Replaces the slight frame-189 dark flicker with frame 188.
+- Runs gently (sequential Python + `ffmpeg -threads 2`) to keep CPU/RAM usage low.
+- Encodes **`public/hero/masaliq-hero-1080.mp4`** (`1920×1080`, `24 fps`, `-g 12 -bf 0`, `5.56 MB`), **`public/hero/poster-start.webp`** (`151 KB`), **`public/hero/poster-end.webp`** (`205 KB`, reduced motion), and **`public/hero/manifest.json`**.
+
+## Verification (Microsoft Edge)
+
+```bash
+python scripts/verify_site.py
+```
+
+Tests `dist/` (with HTTP Range request support) in headless Microsoft Edge across `1366×650`, `1440×900`, `1920×918`, `1920×1080`, and `390×844` (full-bleed cover fit, native 1920×1080 mid-scroll pause screenshots, FPS, refresh, resize, contact form preview, reduced motion, and `< 6 MB` media budget).
 
 ## Editing Content
 

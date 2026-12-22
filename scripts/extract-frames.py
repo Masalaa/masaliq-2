@@ -1,315 +1,373 @@
 """
-Extract scroll-scrubbable WebP frame sets from masala_4k60.mp4 using ffmpeg.
+Build the watermark-free, full-1080p, scroll-scrubbable hero MP4 + crisp WebP
+start/end posters from video/Spice_product_reveal_commercial_bf4a1589_1080p.mp4.
 
-- Trims the static ending from 8.5 s onward (verified via PSNR & logo brightness).
-- Extracts 20 fps (171 frames: 0.00 s to 8.50 s inclusive).
-- Repairs a baked-in bottom-right delogo smear rectangle in the 4K source frames
-  (original masala_4k60.mp4 is never modified).
-- Encodes WebP (quality 75) via ffmpeg libwebp at widths 1920, 1280, and 768.
-- Writes public/frames/manifest.json and reports exact byte sizes of each set.
-- Saves artifacts/watermark-before-after.png for visual verification.
+- Leaves source video untouched.
+- Removes the bottom-right Veo sparkle star + "Veo" wordmark across ALL 192 frames
+  using a connected-component mask, multi-scale harmonic fill, adjacent dark-stone
+  micro-grain, and dark-pod occluder preservation.
+- Replaces the subtle dark flicker on frame 189 with frame 188 for a rock-steady hold.
+- Encodes a crisp 1920x1080, 24 fps, B-frame-free, short-GOP (-g 12 -bf 0) H.264 MP4
+  strictly under 5.6 MB (so MP4 + start poster stays strictly < 6.0 MB total).
+- Saves crisp 1920x1080 WebP posters:
+    public/hero/poster-start.webp   (frame 0, instant first paint)
+    public/hero/poster-end.webp     (frame 191, reduced-motion static view)
+    public/hero/masaliq-hero-1080.mp4
+- Runs gently (sequential Python + ffmpeg -threads 2) to keep CPU & RAM low.
 """
 
 from __future__ import annotations
 
 import json
-import os
-import shutil
 import subprocess
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
+from collections import deque
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-INPUT_VIDEO = ROOT / "masala_4k60.mp4"
-OUT_ROOT = ROOT / "public" / "frames"
+INPUT_VIDEO = ROOT / "video" / "Spice_product_reveal_commercial_bf4a1589_1080p.mp4"
+OUT_DIR = ROOT / "public" / "hero"
+OUT_MP4 = OUT_DIR / "masaliq-hero-1080.mp4"
+OUT_POSTER_START = OUT_DIR / "poster-start.webp"
+OUT_POSTER_END = OUT_DIR / "poster-end.webp"
+OUT_MANIFEST = OUT_DIR / "manifest.json"
 ARTIFACTS_DIR = ROOT / "artifacts"
 
-FPS = 20
-TRIM_END_SEC = 8.5
-# +0.05s ensures the frame at exactly 8.50s is included (171 frames: 0000..0170)
-EXTRACT_DURATION_SEC = 8.55
-WIDTHS = [1920, 1280, 768]
-WEBP_QUALITY = 75
+FPS = 24
+FRAME_COUNT = 192
+MAX_TOTAL_BYTES = 5_850_000  # Strict headroom under 6,000,000 bytes (MP4 + poster-start)
+VIDEO_BITRATE = "5200k"
+VIDEO_MAXRATE = "5800k"
+VIDEO_BUFSIZE = "10400k"
+FFMPEG_THREADS = "2"
 
-# Measured bounds of the pre-existing baked-in delogo smear in 3840x2160
-PATCH_X1, PATCH_Y1, PATCH_X2, PATCH_Y2 = 3404, 1716, 3578, 1898
+# Tight ROI covering the bottom-right Veo sparkle icon + "Veo" wordmark in 1920x1080
+ROI_X1, ROI_Y1, ROI_X2, ROI_Y2 = 1796, 964, 1906, 1076
+QUIET_IDS = [0, 4, 8, 12, 16, 20, 160, 164, 168, 172, 176, 180, 184, 188, 191]
+BG_HEX = "#111714"
 
 
-def smooth_1d(arr: np.ndarray, sigma: float = 18.0) -> np.ndarray:
-    k = int(sigma * 3)
-    x = np.arange(-k, k + 1, dtype=np.float32)
-    w = np.exp(-0.5 * (x / sigma) ** 2)
-    w /= w.sum()
-    padded = np.pad(arr, ((k, k), (0, 0)), mode="edge")
-    out = np.empty_like(arr, dtype=np.float32)
-    for c in range(arr.shape[1]):
-        out[:, c] = np.convolve(padded[:, c], w, mode="valid")
+def largest_cc(mask_bool: np.ndarray) -> np.ndarray:
+    h, w = mask_bool.shape
+    vis = np.zeros((h, w), dtype=bool)
+    best: list[tuple[int, int]] = []
+    for y in range(h):
+        for x in range(w):
+            if mask_bool[y, x] and not vis[y, x]:
+                q = deque([(y, x)])
+                vis[y, x] = True
+                comp = [(y, x)]
+                while q:
+                    cy, cx = q.popleft()
+                    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                        ny, nx = cy + dy, cx + dx
+                        if 0 <= ny < h and 0 <= nx < w and mask_bool[ny, nx] and not vis[ny, nx]:
+                            vis[ny, nx] = True
+                            q.append((ny, nx))
+                            comp.append((ny, nx))
+                if len(comp) > len(best):
+                    best = comp
+    out = np.zeros((h, w), dtype=bool)
+    for y, x in best:
+        out[y, x] = True
     return out
 
 
-def repair_delogo_patch(arr: np.ndarray) -> np.ndarray:
-    """Repair the bottom-right delogo blur rectangle on the marble countertop."""
-    x1, y1, x2, y2 = PATCH_X1, PATCH_Y1, PATCH_X2, PATCH_Y2
-    w, h = x2 - x1, y2 - y1
-    out = arr.astype(np.float32).copy()
+def filter_ccs(mask_bool: np.ndarray, min_area: int = 18) -> np.ndarray:
+    h, w = mask_bool.shape
+    vis = np.zeros((h, w), dtype=bool)
+    out = np.zeros((h, w), dtype=bool)
+    for y in range(h):
+        for x in range(w):
+            if mask_bool[y, x] and not vis[y, x]:
+                q = deque([(y, x)])
+                vis[y, x] = True
+                comp = [(y, x)]
+                while q:
+                    cy, cx = q.popleft()
+                    for dy, dx in (
+                        (-1, 0), (1, 0), (0, -1), (0, 1),
+                        (-1, -1), (-1, 1), (1, -1), (1, 1),
+                    ):
+                        ny, nx = cy + dy, cx + dx
+                        if 0 <= ny < h and 0 <= nx < w and mask_bool[ny, nx] and not vis[ny, nx]:
+                            vis[ny, nx] = True
+                            q.append((ny, nx))
+                            comp.append((ny, nx))
+                if len(comp) >= min_area:
+                    for py, px in comp:
+                        out[py, px] = True
+    return out
 
-    # Copy high-frequency marble grain from clean adjacent marble at identical depth (y)
-    sx1, sx2 = x2 + 16, x2 + 16 + w
-    src_tex = arr[y1:y2, sx1:sx2].astype(np.float32)
-    src_low = np.array(
-        Image.fromarray(np.clip(src_tex, 0, 255).astype(np.uint8)).filter(
-            ImageFilter.GaussianBlur(radius=16)
-        ),
-        dtype=np.float32,
-    )
-    src_high = src_tex - src_low
 
-    # Heavily smoothed border strips produce a streak-free Coons illumination patch
-    top_row = smooth_1d(arr[y1 - 10 : y1 - 2, x1:x2].mean(axis=0).astype(np.float32), 20)
-    bot_row = smooth_1d(arr[y2 + 2 : y2 + 10, x1:x2].mean(axis=0).astype(np.float32), 20)
-    left_col = smooth_1d(arr[y1:y2, x1 - 12 : x1 - 2].mean(axis=1).astype(np.float32), 20)
-    right_col = smooth_1d(arr[y1:y2, x2 + 2 : x2 + 12].mean(axis=1).astype(np.float32), 20)
+class WatermarkRemover:
+    def __init__(self, raw_dir: Path) -> None:
+        med = np.median(
+            [
+                np.array(Image.open(raw_dir / f"{i:04d}.png").convert("RGB"), dtype=np.float32)[
+                    ROI_Y1:ROI_Y2, ROI_X1:ROI_X2
+                ]
+                for i in QUIET_IDS
+            ],
+            axis=0,
+        )
+        luma = med.mean(axis=2)
 
-    u = np.linspace(0, 1, w, dtype=np.float32)[None, :, None]
-    v = np.linspace(0, 1, h, dtype=np.float32)[:, None, None]
-    tl = (top_row[0] + left_col[0]) * 0.5
-    tr = (top_row[-1] + right_col[0]) * 0.5
-    bl = (bot_row[0] + left_col[-1]) * 0.5
-    br = (bot_row[-1] + right_col[-1]) * 0.5
-    horiz = (1 - u) * left_col[:, None, :] + u * right_col[:, None, :]
-    vert = (1 - v) * top_row[None, :, :] + v * bot_row[None, :, :]
-    bilinear = (1 - u) * (1 - v) * tl + u * (1 - v) * tr + (1 - u) * v * bl + u * v * br
-    base_low = horiz + vert - bilinear
+        star_cand = np.zeros(luma.shape, dtype=bool)
+        star_cand[1:84, 4:90] = luma[1:84, 4:90] > 100
+        star_core = largest_cc(star_cand).astype(np.uint8) * 255
+        star_dil = np.array(Image.fromarray(star_core).filter(ImageFilter.MaxFilter(7))) > 0
+        self.star_fill_bool = (
+            np.array(Image.fromarray(star_core).filter(ImageFilter.MinFilter(7))) > 0
+        )
 
-    # Gently reconnect the faint diagonal marble vein crossing the box
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    vein_y = (1750.0 - y1) + ((1732.0 - 1750.0) / float(w)) * xx
-    vein_dist = np.abs(yy - vein_y)
-    vein_mask = np.exp(-0.5 * (vein_dist / 1.7) ** 2)[:, :, None]
-    # Taper vein gently so it matches the fainter vein on the right side
-    vein_taper = (1.0 - 0.35 * u)
-    vein_color = np.array([28.0, 27.0, 24.0], dtype=np.float32)[None, None, :]
+        veo_cand = np.zeros(luma.shape, dtype=bool)
+        veo_cand[78:108, 48:102] = luma[78:108, 48:102] > 95
+        veo_core = filter_ccs(veo_cand, min_area=18).astype(np.uint8) * 255
+        veo_dil = np.array(Image.fromarray(veo_core).filter(ImageFilter.MaxFilter(5))) > 0
 
-    synth = np.clip(base_low + src_high * 1.1 + vein_mask * vein_taper * vein_color, 0, 255)
+        full_bin = (star_dil | veo_dil).astype(np.uint8) * 255
+        self.mask_alpha = np.clip(
+            np.array(
+                Image.fromarray(full_bin).filter(ImageFilter.GaussianBlur(radius=1.0)),
+                dtype=np.float32,
+            )
+            / 255.0
+            * 1.15,
+            0.0,
+            1.0,
+        )
+        core_strict = np.array(Image.fromarray(full_bin).filter(ImageFilter.MinFilter(3))) > 0
+        self.mask_alpha[core_strict] = 1.0
+        self.valid = self.mask_alpha < 0.05
+        self.star_expected_luma = luma
 
-    # Cosine-feathered rectangle mask
-    feather = 14
-    mx = np.ones(w, dtype=np.float32)
-    my = np.ones(h, dtype=np.float32)
-    ramp = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, feather, dtype=np.float32))
-    mx[:feather] = ramp
-    mx[-feather:] = ramp[::-1]
-    my[:feather] = ramp
-    my[-feather:] = ramp[::-1]
-    mask = (my[:, None] * mx[None, :])[:, :, None]
-
-    # Soften repair strength over bright passing spices/cardamom pods (~4.0-5.0s)
-    orig_patch = arr[y1:y2, x1:x2].astype(np.float32)
-    color_diff = np.linalg.norm(orig_patch - base_low, axis=2, keepdims=True)
-    seed_mask = np.clip((color_diff - 26.0) / 30.0, 0.0, 0.85)
-    seed_mask = (
-        np.array(
-            Image.fromarray((seed_mask[:, :, 0] * 255).astype(np.uint8)).filter(
-                ImageFilter.GaussianBlur(radius=3)
+    def _harmonic_fill(self, img_roi: np.ndarray) -> np.ndarray:
+        illum = img_roi.copy()
+        illum[~self.valid] = img_roi[self.valid].mean(axis=0)
+        for radius in (22, 14, 9, 5, 3, 2):
+            blurred = np.array(
+                Image.fromarray(np.clip(illum, 0, 255).astype(np.uint8)).filter(
+                    ImageFilter.GaussianBlur(radius=radius)
+                ),
+                dtype=np.float32,
+            )
+            illum = np.where(self.valid[:, :, None], img_roi, blurred)
+        return np.array(
+            Image.fromarray(np.clip(illum, 0, 255).astype(np.uint8)).filter(
+                ImageFilter.GaussianBlur(radius=2.5)
             ),
             dtype=np.float32,
-        )[:, :, None]
-        / 255.0
-    )
+        )
 
-    alpha = mask * (1.0 - seed_mask * 0.72)
-    out[y1:y2, x1:x2] = orig_patch * (1.0 - alpha) + synth * alpha
-    return np.clip(out, 0, 255).astype(np.uint8)
+    def clean(self, arr: np.ndarray) -> np.ndarray:
+        out = arr.copy()
+        roi = arr[ROI_Y1:ROI_Y2, ROI_X1:ROI_X2].astype(np.float32)
+        h = roi.shape[0]
+
+        src_a = arr[ROI_Y1:ROI_Y2, ROI_X1 - 125 : ROI_X2 - 125].astype(np.float32)
+        src_b = arr[ROI_Y1:ROI_Y2, ROI_X1 - 245 : ROI_X2 - 245].astype(np.float32)[:, ::-1, :]
+        src_a_high = src_a - np.array(
+            Image.fromarray(np.clip(src_a, 0, 255).astype(np.uint8)).filter(
+                ImageFilter.GaussianBlur(radius=12)
+            ),
+            dtype=np.float32,
+        )
+        src_b_high = src_b - np.array(
+            Image.fromarray(np.clip(src_b, 0, 255).astype(np.uint8)).filter(
+                ImageFilter.GaussianBlur(radius=12)
+            ),
+            dtype=np.float32,
+        )
+
+        base_low = self._harmonic_fill(roi)
+        local_luma = base_low.mean(axis=2, keepdims=True)
+        local_chroma = base_low.max(axis=2, keepdims=True) - base_low.min(axis=2, keepdims=True)
+        bright_bg = np.clip(
+            np.maximum((local_luma - 72.0) / 40.0, (local_chroma - 22.0) / 30.0),
+            0.0,
+            1.0,
+        )
+
+        yy = np.arange(h, dtype=np.float32)[:, None, None]
+        veo_mix = np.clip((yy - 76.0) / 10.0, 0.0, 1.0)
+        tex_high = src_a_high * (1.0 - veo_mix) + src_b_high * veo_mix
+        grain_w = 1.0 - 0.68 * bright_bg
+        synth = np.clip(base_low + tex_high * grain_w, 0, 255)
+
+        curr_luma = roi.mean(axis=2)
+        occluder = (
+            self.star_fill_bool & (curr_luma < (self.star_expected_luma - 42.0))
+        ).astype(np.float32)
+        occluder = (
+            np.array(
+                Image.fromarray((occluder * 255).astype(np.uint8)).filter(
+                    ImageFilter.GaussianBlur(radius=1.5)
+                ),
+                dtype=np.float32,
+            )
+            / 255.0
+        )
+
+        alpha = (self.mask_alpha * (1.0 - occluder))[:, :, None]
+        out[ROI_Y1:ROI_Y2, ROI_X1:ROI_X2] = np.clip(
+            roi * (1.0 - alpha) + synth * alpha, 0, 255
+        ).astype(np.uint8)
+        return out
 
 
-def probe_video(path: Path) -> dict:
-    proc = subprocess.run(
+def encode_poster(src_png: Path, out_webp: Path, quality: int = 76) -> None:
+    subprocess.run(
         [
-            "ffprobe",
-            "-v",
-            "quiet",
-            "-print_format",
-            "json",
-            "-show_format",
-            "-show_streams",
-            str(path),
+            "ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-threads", "1",
+            "-i", str(src_png),
+            "-c:v", "libwebp", "-q:v", str(quality), "-compression_level", "6",
+            str(out_webp),
         ],
-        capture_output=True,
-        text=True,
         check=True,
     )
-    return json.loads(proc.stdout)
 
 
-def encode_webp_batch(src_dir: Path, out_dir: Path, width: int) -> None:
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for f in out_dir.glob("*.webp"):
-        f.unlink()
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-hide_banner",
-        "-loglevel",
-        "error",
-        "-framerate",
-        str(FPS),
-        "-start_number",
-        "0",
-        "-i",
-        str(src_dir / "%04d.png"),
-        "-vf",
-        f"scale={width}:-2:flags=lanczos",
-        "-c:v",
-        "libwebp",
-        "-q:v",
-        str(WEBP_QUALITY),
-        "-compression_level",
-        "5",
-        "-start_number",
-        "0",
-        str(out_dir / "%04d.webp"),
-    ]
-    subprocess.run(cmd, check=True)
-
-
-def save_before_after(before_arr: np.ndarray, after_arr: np.ndarray, out_path: Path, samples: list[tuple[str, np.ndarray, np.ndarray]]) -> None:
+def save_before_after(out_path: Path, samples: list[tuple[str, np.ndarray, np.ndarray]]) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    # Build a 3-row before/after zoomed comparison strip (0s, 4.5s, 8.5s)
-    crop_box = (3240, 1640, 3760, 1980)  # 520x340
-    cw = crop_box[2] - crop_box[0]
-    ch = crop_box[3] - crop_box[1]
-    pad = 12
-    header_h = 34
-    canvas = Image.new("RGB", (cw * 2 + pad * 3, header_h + (ch + pad) * len(samples) + pad), (15, 21, 17))
+    crop_box = (1700, 950, 1920, 1080)
+    cw, ch = crop_box[2] - crop_box[0], crop_box[3] - crop_box[1]
+    pad, header_h = 12, 34
+    canvas = Image.new(
+        "RGB", (cw * 2 + pad * 3, header_h + (ch + pad) * len(samples) + pad), (17, 23, 20)
+    )
     draw = ImageDraw.Draw(canvas)
-    draw.text((pad, 10), "BEFORE (original baked-in delogo smear)", fill=(230, 224, 206))
-    draw.text((cw + pad * 2, 10), "AFTER (repaired marble texture & vein)", fill=(214, 188, 122))
-
+    draw.text((pad, 10), "BEFORE (original Veo star + text)", fill=(235, 228, 210))
+    draw.text((cw + pad * 2, 10), "AFTER (clean stone & glow)", fill=(216, 188, 120))
     for i, (label, b_arr, a_arr) in enumerate(samples):
         y = header_h + pad + i * (ch + pad)
-        b_im = Image.fromarray(b_arr).crop(crop_box)
-        a_im = Image.fromarray(a_arr).crop(crop_box)
-        canvas.paste(b_im, (pad, y))
-        canvas.paste(a_im, (cw + pad * 2, y))
-        draw.text((pad + 8, y + 8), label, fill=(255, 255, 255))
+        canvas.paste(Image.fromarray(b_arr).crop(crop_box), (pad, y))
+        canvas.paste(Image.fromarray(a_arr).crop(crop_box), (cw + pad * 2, y))
+        draw.text((pad + 6, y + 6), label, fill=(255, 255, 255))
     canvas.save(out_path)
-
-
-def dir_size_bytes(path: Path) -> int:
-    return sum(p.stat().st_size for p in path.glob("*.webp") if p.is_file())
 
 
 def main() -> None:
     if not INPUT_VIDEO.exists():
         raise FileNotFoundError(f"Missing input video: {INPUT_VIDEO}")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    info = probe_video(INPUT_VIDEO)
-    vstream = next(s for s in info["streams"] if s["codec_type"] == "video")
-    print(
-        f"Source: {vstream['codec_name']} {vstream['width']}x{vstream['height']} "
-        f"@ {vstream['r_frame_rate']} fps, {info['format']['duration']} s, "
-        f"{int(info['format']['size']):,} bytes"
-    )
-
-    OUT_ROOT.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="masaliq-frames-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="masaliq-mp4-") as tmp:
         tmp_path = Path(tmp)
         raw_dir = tmp_path / "raw"
         clean_dir = tmp_path / "clean"
         raw_dir.mkdir()
         clean_dir.mkdir()
 
-        print(f"Extracting {FPS} fps frames (0.00s to ~{TRIM_END_SEC:.2f}s) from source...")
+        print(f"Extracting {FRAME_COUNT} source frames (ffmpeg -threads {FFMPEG_THREADS})...")
         subprocess.run(
             [
-                "ffmpeg",
-                "-y",
-                "-hide_banner",
-                "-loglevel",
-                "error",
-                "-i",
-                str(INPUT_VIDEO),
-                "-t",
-                f"{EXTRACT_DURATION_SEC:.2f}",
-                "-vf",
-                f"fps={FPS}",
-                "-start_number",
-                "0",
+                "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                "-threads", FFMPEG_THREADS,
+                "-i", str(INPUT_VIDEO),
+                "-start_number", "0",
                 str(raw_dir / "%04d.png"),
             ],
             check=True,
         )
 
-        raw_files = sorted(raw_dir.glob("*.png"))
-        frame_count = len(raw_files)
-        print(f"Extracted {frame_count} 4K frames. Repairing bottom-right smear patch...")
-
-        sample_indices = {0: "0.00 s (empty counter)", min(90, frame_count - 1): "4.50 s (falling seeds)", frame_count - 1: f"{(frame_count - 1)/FPS:.2f} s (final frame)"}
+        print("Cleaning Veo watermark sequentially across all 192 frames...")
+        remover = WatermarkRemover(raw_dir)
+        sample_map = {
+            0: "0.00 s (start)",
+            72: "3.00 s (golden streak)",
+            144: "6.00 s (passing pod)",
+            191: "7.96 s (final logo)",
+        }
         samples: list[tuple[str, np.ndarray, np.ndarray]] = []
+        last_good: np.ndarray | None = None
 
-        def process_one(idx_path: tuple[int, Path]) -> None:
-            idx, src_path = idx_path
-            arr = np.array(Image.open(src_path).convert("RGB"))
-            repaired = repair_delogo_patch(arr)
-            Image.fromarray(repaired).save(clean_dir / src_path.name, compress_level=1)
-            if idx in sample_indices:
-                samples.append((sample_indices[idx], arr, repaired))
-
-        with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 4)) as ex:
-            list(ex.map(process_one, enumerate(raw_files)))
+        for idx in range(FRAME_COUNT):
+            src_arr = np.array(Image.open(raw_dir / f"{idx:04d}.png").convert("RGB"))
+            # Replace subtle dark flicker on frame 189 with steady frame 188
+            if idx == 189 and last_good is not None:
+                repaired = last_good
+            else:
+                repaired = remover.clean(src_arr)
+                last_good = repaired
+            Image.fromarray(repaired).save(clean_dir / f"{idx:04d}.png", compress_level=1)
+            if idx in sample_map:
+                samples.append((sample_map[idx], src_arr, repaired))
 
         samples.sort(key=lambda item: item[0])
-        save_before_after(samples[0][1], samples[0][2], ARTIFACTS_DIR / "watermark-before-after.png", samples)
-        print(f"Saved before/after comparison: {ARTIFACTS_DIR / 'watermark-before-after.png'}")
+        save_before_after(ARTIFACTS_DIR / "watermark-before-after.png", samples)
 
-        # Encode all three WebP widths via ffmpeg
-        sizes: dict[str, dict[str, int | float]] = {}
-        for w in WIDTHS:
-            out_dir = OUT_ROOT / str(w)
-            print(f"Encoding {w}px WebP (q={WEBP_QUALITY}) via ffmpeg...")
-            encode_webp_batch(clean_dir, out_dir, w)
-            b = dir_size_bytes(out_dir)
-            h = round(w * 9 / 16)
-            sizes[str(w)] = {
-                "width": w,
-                "height": h,
-                "bytes": b,
-                "megabytes": round(b / (1024 * 1024), 2),
-                "avgFrameKB": round((b / frame_count) / 1024, 1),
-            }
-            print(f"  {w}x{h}: {b:,} bytes ({b / (1024 * 1024):.2f} MiB, avg {b / frame_count / 1024:.1f} KiB/frame)")
+        print("Encoding 1920x1080 WebP posters...")
+        encode_poster(clean_dir / "0000.png", OUT_POSTER_START, quality=76)
+        encode_poster(clean_dir / f"{FRAME_COUNT - 1:04d}.png", OUT_POSTER_END, quality=78)
+        poster_start_b = OUT_POSTER_START.stat().st_size
+        poster_end_b = OUT_POSTER_END.stat().st_size
+
+        print(
+            f"Encoding 1920x1080 short-GOP H.264 MP4 (-g 12 -bf 0, {VIDEO_BITRATE}, ffmpeg -threads {FFMPEG_THREADS})..."
+        )
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                "-threads", FFMPEG_THREADS,
+                "-framerate", str(FPS),
+                "-start_number", "0",
+                "-i", str(clean_dir / "%04d.png"),
+                "-an",
+                "-vf", "hqdn3d=1.0:1.0:2:2",
+                "-c:v", "libx264",
+                "-threads", FFMPEG_THREADS,
+                "-preset", "medium",
+                "-b:v", VIDEO_BITRATE,
+                "-maxrate", VIDEO_MAXRATE,
+                "-bufsize", VIDEO_BUFSIZE,
+                "-g", "12",
+                "-keyint_min", "12",
+                "-bf", "0",
+                "-pix_fmt", "yuv420p",
+                "-movflags", "+faststart",
+                str(OUT_MP4),
+            ],
+            check=True,
+        )
+
+        mp4_b = OUT_MP4.stat().st_size
+        total_b = mp4_b + poster_start_b
+        print(f"MP4: {mp4_b:,} bytes ({mp4_b/1e6:.2f} MB)")
+        print(f"Poster start: {poster_start_b:,} bytes ({poster_start_b/1e3:.1f} KB)")
+        print(f"Poster end (reduced-motion): {poster_end_b:,} bytes ({poster_end_b/1e3:.1f} KB)")
+        print(f"Active total (MP4 + start poster): {total_b:,} bytes ({total_b/1e6:.2f} MB)")
+        if total_b > MAX_TOTAL_BYTES:
+            raise RuntimeError(f"Exceeded {MAX_TOTAL_BYTES:,} byte ceiling: {total_b:,}")
 
         manifest = {
-            "sourceVideo": INPUT_VIDEO.name,
-            "sourceWidth": int(vstream["width"]),
-            "sourceHeight": int(vstream["height"]),
-            "sourceFps": 60,
-            "sourceDurationSec": float(info["format"]["duration"]),
-            "trimmedEndSec": round((frame_count - 1) / FPS, 2),
+            "videoSrc": "/hero/masaliq-hero-1080.mp4",
+            "posterStart": "/hero/poster-start.webp",
+            "posterEnd": "/hero/poster-end.webp",
+            "width": 1920,
+            "height": 1080,
             "fps": FPS,
-            "frameCount": frame_count,
-            "aspectRatio": 16 / 9,
-            "format": "webp",
-            "quality": WEBP_QUALITY,
-            "pattern": "/frames/{width}/{index}.webp",
-            "padLength": 4,
-            "widths": WIDTHS,
-            "sizes": sizes,
+            "frameCount": FRAME_COUNT,
+            "durationSec": FRAME_COUNT / FPS,
+            "gop": 12,
+            "bFrames": 0,
+            "mp4Bytes": mp4_b,
+            "posterStartBytes": poster_start_b,
+            "posterEndBytes": poster_end_b,
+            "totalDesktopBytes": total_b,
+            "totalDesktopMB": round(total_b / 1e6, 2),
+            "backgroundColor": BG_HEX,
             "watermarkRepair": {
                 "found": True,
-                "description": "Pre-existing baked-in rectangular delogo blur smear on bottom-right marble countertop repaired via Coons border illumination + neighboring marble texture.",
-                "sourceBox": [PATCH_X1, PATCH_Y1, PATCH_X2, PATCH_Y2],
+                "roiBox": [ROI_X1, ROI_Y1, ROI_X2, ROI_Y2],
                 "beforeAfterImage": "artifacts/watermark-before-after.png",
             },
-            "backgroundColor": "#101712",
         }
-        manifest_path = OUT_ROOT / "manifest.json"
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-        print(f"Wrote {manifest_path}")
+        OUT_MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        print(f"Wrote {OUT_MANIFEST}")
 
 
 if __name__ == "__main__":

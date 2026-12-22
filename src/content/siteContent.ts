@@ -26,9 +26,9 @@ export const SITE_CONTENT = {
     skipToContent: 'Skip to products',
     heroHeading: 'MASALIQ — The Art of Indian Flavour',
     canvasAriaLabel:
-      'Scroll-driven showcase of five MASALIQ spice pouches—Turmeric Powder, Chilli Powder, Garam Masala, Coriander Powder, and Cardamom—emerging amid bursts of spices and smoke before revealing the MASALIQ gold logo and tagline.',
+      'Scroll-driven showcase of five MASALIQ spice pouches—Turmeric Powder, Chilli Powder, Garam Masala, Coriander Powder, and Cardamom—revealed through a glowing golden ring, floating whole spices, embers, and mist before settling beneath the gold MASALIQ logo and tagline.',
     reducedMotionAlt:
-      'Five MASALIQ spice pouches arranged behind bowls of turmeric, chilli powder, coriander seeds, and cardamom pods beneath the gold MASALIQ logo and tagline.',
+      'Five MASALIQ spice pouches arranged behind bowls of turmeric powder, chilli powder, garam masala, whole coriander seeds, and green cardamom pods beneath the gold MASALIQ logo and tagline.',
     navAriaLabel: 'Primary',
   },
   hero: {

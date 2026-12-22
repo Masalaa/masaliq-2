@@ -1,196 +1,18 @@
 import { useEffect, useRef, type MutableRefObject } from 'react';
 import { SITE_CONTENT } from '../content/siteContent';
-import {
-  FALLBACK_MANIFEST,
-  formatFrameUrl,
-  getNetworkConditions,
-  loadManifest,
-  pickFrameWidth,
-  type FrameManifest,
-} from '../lib/frameConfig';
-import { FrameLoader } from '../lib/frameLoader';
 
-const BG_HEX = '#0f1712';
-const BG_RGB = '15, 23, 18';
+const VIDEO_SRC = '/hero/masaliq-hero-1080.mp4';
+const POSTER_START = '/hero/poster-start.webp';
+const POSTER_END = '/hero/poster-end.webp';
+
 const NAV_REVEAL_PROGRESS = 0.92;
-const DESKTOP_NAV_SAFE_TOP = 44;
 const SMOOTH_LAMBDA = 11; // Time-based exponential damping rate (per second)
+const SEEK_EPSILON_SEC = 0.012; // Avoid redundant seeks inside the same ~half-frame
 
 interface ScrollHeroProps {
   reducedMotion: boolean;
   onNavVisibilityChange: (visible: boolean) => void;
   onBelowHeroChange: (below: boolean) => void;
-}
-
-interface EdgeBlendCache {
-  key: string;
-  drawX: number;
-  drawY: number;
-  dW: number;
-  dH: number;
-  padLeft: number;
-  padRight: number;
-  padTop: number;
-  padBottom: number;
-  fadeX: number;
-  fadeY: number;
-  left?: CanvasGradient;
-  right?: CanvasGradient;
-  top?: CanvasGradient;
-  bottom?: CanvasGradient;
-  corner?: CanvasGradient;
-}
-
-function getEdgeBlendCache(
-  ctx: CanvasRenderingContext2D,
-  prev: EdgeBlendCache | null,
-  canvasW: number,
-  canvasH: number,
-  cssW: number,
-  cssH: number,
-  imgW: number,
-  imgH: number,
-  safeTopCss: number,
-): EdgeBlendCache {
-  const key = `${canvasW}:${canvasH}:${cssW}:${cssH}:${imgW}:${imgH}:${safeTopCss}`;
-  if (prev && prev.key === key) return prev;
-
-  const scaleX = canvasW / Math.max(1, cssW);
-  const scaleY = canvasH / Math.max(1, cssH);
-
-  const availTop = safeTopCss * scaleY;
-  const availH = Math.max(1, canvasH - availTop);
-  const imgAspect = imgW / Math.max(1, imgH);
-  const boxAspect = canvasW / availH;
-
-  let drawW: number;
-  let drawH: number;
-  if (imgAspect > boxAspect) {
-    drawW = canvasW;
-    drawH = drawW / imgAspect;
-  } else {
-    drawH = availH;
-    drawW = drawH * imgAspect;
-  }
-
-  // Never upscale past the source frame's native pixel dimensions
-  if (drawW > imgW) {
-    drawW = imgW;
-    drawH = drawW / imgAspect;
-  }
-  if (drawH > imgH) {
-    drawH = imgH;
-    drawW = drawH * imgAspect;
-  }
-
-  const drawX = Math.round((canvasW - drawW) * 0.5);
-  const drawY = Math.round(availTop + (availH - drawH) * 0.5);
-  const dW = Math.round(drawW);
-  const dH = Math.round(drawH);
-
-  const padLeft = drawX;
-  const padRight = canvasW - (drawX + dW);
-  const padTop = drawY;
-  const padBottom = canvasH - (drawY + dH);
-
-  const fadeX = Math.max(24 * scaleX, dW * 0.085);
-  const fadeY = Math.max(18 * scaleY, dH * (padTop > 40 * scaleY ? 0.14 : 0.075));
-
-  const cache: EdgeBlendCache = {
-    key,
-    drawX,
-    drawY,
-    dW,
-    dH,
-    padLeft,
-    padRight,
-    padTop,
-    padBottom,
-    fadeX,
-    fadeY,
-  };
-
-  if (padLeft > 1) {
-    const g = ctx.createLinearGradient(drawX, 0, drawX + fadeX, 0);
-    g.addColorStop(0, `rgba(${BG_RGB}, 1)`);
-    g.addColorStop(0.5, `rgba(${BG_RGB}, 0.45)`);
-    g.addColorStop(1, `rgba(${BG_RGB}, 0)`);
-    cache.left = g;
-  }
-
-  if (padRight > 1) {
-    const g = ctx.createLinearGradient(drawX + dW, 0, drawX + dW - fadeX, 0);
-    g.addColorStop(0, `rgba(${BG_RGB}, 1)`);
-    g.addColorStop(0.5, `rgba(${BG_RGB}, 0.55)`);
-    g.addColorStop(1, `rgba(${BG_RGB}, 0)`);
-    cache.right = g;
-  }
-
-  if (padTop > 1) {
-    const g = ctx.createLinearGradient(0, drawY, 0, drawY + fadeY);
-    g.addColorStop(0, `rgba(${BG_RGB}, 1)`);
-    g.addColorStop(0.55, `rgba(${BG_RGB}, 0.4)`);
-    g.addColorStop(1, `rgba(${BG_RGB}, 0)`);
-    cache.top = g;
-  }
-
-  if (padBottom > 1) {
-    const g = ctx.createLinearGradient(0, drawY + dH, 0, drawY + dH - fadeY);
-    g.addColorStop(0, `rgba(${BG_RGB}, 1)`);
-    g.addColorStop(0.5, `rgba(${BG_RGB}, 0.42)`);
-    g.addColorStop(1, `rgba(${BG_RGB}, 0)`);
-    cache.bottom = g;
-  }
-
-  if (padRight > 1 || padTop > 1) {
-    const cx = drawX + dW;
-    const cy = drawY;
-    const r = Math.max(dW, dH) * 0.22;
-    const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    cg.addColorStop(0, `rgba(${BG_RGB}, 0.55)`);
-    cg.addColorStop(1, `rgba(${BG_RGB}, 0)`);
-    cache.corner = cg;
-  }
-
-  return cache;
-}
-
-function drawContainedFrame(
-  ctx: CanvasRenderingContext2D,
-  canvasW: number,
-  canvasH: number,
-  blend: EdgeBlendCache,
-  bitmap: ImageBitmap,
-): void {
-  const { drawX, drawY, dW, dH, fadeX, fadeY } = blend;
-
-  ctx.fillStyle = BG_HEX;
-  ctx.fillRect(0, 0, canvasW, canvasH);
-
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(bitmap, drawX, drawY, dW, dH);
-
-  if (blend.left) {
-    ctx.fillStyle = blend.left;
-    ctx.fillRect(drawX - 1, drawY - 1, fadeX + 1, dH + 2);
-  }
-  if (blend.right) {
-    ctx.fillStyle = blend.right;
-    ctx.fillRect(drawX + dW - fadeX, drawY - 1, fadeX + 1, dH + 2);
-  }
-  if (blend.top) {
-    ctx.fillStyle = blend.top;
-    ctx.fillRect(drawX - 1, drawY - 1, dW + 2, fadeY + 1);
-  }
-  if (blend.bottom) {
-    ctx.fillStyle = blend.bottom;
-    ctx.fillRect(drawX - 1, drawY + dH - fadeY, dW + 2, fadeY + 1);
-  }
-  if (blend.corner) {
-    ctx.fillStyle = blend.corner;
-    ctx.fillRect(drawX, drawY, dW, dH);
-  }
 }
 
 export function ScrollHero({
@@ -199,7 +21,7 @@ export function ScrollHero({
   onBelowHeroChange,
 }: ScrollHeroProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const promptRef = useRef<HTMLDivElement | null>(null);
 
   const navVisibleRef = useRef<boolean>(reducedMotion);
@@ -224,30 +46,18 @@ export function ScrollHero({
     }
 
     const section = sectionRef.current;
-    const canvas = canvasRef.current;
-    if (!section || !canvas) return;
-    const ctx = canvas.getContext('2d', { alpha: false });
-    if (!ctx) return;
+    const video = videoRef.current;
+    if (!section || !video) return;
 
-    let manifest: FrameManifest = FALLBACK_MANIFEST;
-    let loader: FrameLoader | null = null;
     let disposed = false;
     let rafId: number | null = null;
     let lastTimestamp = 0;
-
-    // All animation state kept strictly in closure refs (no React re-renders per scroll)
-    let cssW = window.innerWidth;
-    let cssH = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let safeTopCss = cssW > 768 ? DESKTOP_NAV_SAFE_TOP : 0;
+    let heroVisible = true;
+    let duration = 0;
 
     let targetProgress = 0;
     let smoothProgress = 0;
-    let lastDrawnFrameKey = '';
-    let lastDrawnSizeKey = '';
-    let heroVisible = true;
-    let hasPaintedOnce = false;
-    let blendCache: EdgeBlendCache | null = null;
+    let desiredTime: number | null = null;
 
     const getScrollProgress = (): { progress: number; below: boolean } => {
       const rect = section.getBoundingClientRect();
@@ -269,78 +79,52 @@ export function ScrollHero({
         onBelowRef.current(below);
       }
       if (promptRef.current) {
-        const promptOpacity = progress < 0.04 ? 1 : Math.max(0, 1 - (progress - 0.04) / 0.1);
+        const promptOpacity =
+          progress < 0.04 ? 1 : Math.max(0, 1 - (progress - 0.04) / 0.1);
         promptRef.current.style.opacity = String(promptOpacity);
-        promptRef.current.style.visibility = promptOpacity > 0.01 ? 'visible' : 'hidden';
+        promptRef.current.style.visibility =
+          promptOpacity > 0.01 ? 'visible' : 'hidden';
       }
     };
 
-    const resizeCanvas = () => {
-      const stageRect = canvas.getBoundingClientRect();
-      cssW = Math.max(1, Math.round(stageRect.width || window.innerWidth));
-      cssH = Math.max(1, Math.round(stageRect.height || window.innerHeight));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      safeTopCss = cssW > 768 ? DESKTOP_NAV_SAFE_TOP : 0;
+    const applySeek = (timeSec: number) => {
+      if (disposed || duration <= 0) return;
+      const maxTime = Math.max(0, duration - 0.02);
+      const clamped = Math.max(0, Math.min(maxTime, timeSec));
+      desiredTime = clamped;
 
-      const net = getNetworkConditions();
-      const chosenWidth = pickFrameWidth(
-        cssW,
-        cssH - safeTopCss,
-        dpr,
-        manifest,
-        net,
-      );
+      if (video.seeking) return;
+      if (Math.abs(video.currentTime - clamped) < SEEK_EPSILON_SEC) return;
 
-      // Keep canvas backing size matched to DPR without exceeding the selected frame width
-      const aspect = manifest.aspectRatio || 16 / 9;
-      const containCssW = Math.min(cssW, (cssH - safeTopCss) * aspect);
-      const maxDprForSource = containCssW > 0 ? chosenWidth / containCssW : dpr;
-      const effectiveDpr = Math.max(1, Math.min(dpr, maxDprForSource));
-
-      const backingW = Math.round(cssW * effectiveDpr);
-      const backingH = Math.round(cssH * effectiveDpr);
-
-      if (canvas.width !== backingW || canvas.height !== backingH) {
-        canvas.width = backingW;
-        canvas.height = backingH;
+      // Use fastSeek only never — exact currentTime gives crisp frame-accurate pauses
+      try {
+        video.currentTime = clamped;
+      } catch {
+        // Metadata may still be initializing
       }
-
-      if (loader && loader.currentWidth !== chosenWidth) {
-        loader.setWidth(chosenWidth);
-      }
-
-      lastDrawnSizeKey = '';
-      drawCurrent(true);
     };
 
-    const drawCurrent = (force = false) => {
-      if (!loader) return;
-      const maxIdx = Math.max(0, loader.frameCount - 1);
-      const targetIdx = Math.max(0, Math.min(maxIdx, Math.round(smoothProgress * maxIdx)));
-      const source = loader.getBestFrame(targetIdx);
-      if (!source) return;
-
-      const frameKey = `${source.width}:${source.index}`;
-      const sizeKey = `${canvas.width}x${canvas.height}:${safeTopCss}`;
-      if (!force && frameKey === lastDrawnFrameKey && sizeKey === lastDrawnSizeKey) {
-        return;
+    const onSeeked = () => {
+      if (disposed || desiredTime === null || video.seeking) return;
+      if (Math.abs(video.currentTime - desiredTime) >= SEEK_EPSILON_SEC) {
+        try {
+          video.currentTime = desiredTime;
+        } catch {
+          // Ignore transient seek errors
+        }
       }
+    };
 
-      blendCache = getEdgeBlendCache(
-        ctx,
-        blendCache,
-        canvas.width,
-        canvas.height,
-        cssW,
-        cssH,
-        source.bitmap.width,
-        source.bitmap.height,
-        safeTopCss,
-      );
-      drawContainedFrame(ctx, canvas.width, canvas.height, blendCache, source.bitmap);
-      lastDrawnFrameKey = frameKey;
-      lastDrawnSizeKey = sizeKey;
-      hasPaintedOnce = true;
+    const onMetadata = () => {
+      if (disposed) return;
+      duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+      const s = getScrollProgress();
+      targetProgress = s.progress;
+      smoothProgress = s.progress;
+      syncChromeState(s.progress, s.below);
+      if (duration > 0) {
+        applySeek(smoothProgress * Math.max(0, duration - 0.02));
+      }
     };
 
     const stopLoop = () => {
@@ -368,10 +152,9 @@ export function ScrollHero({
         smoothProgress += delta * factor;
       }
 
-      const maxIdx = Math.max(0, manifest.frameCount - 1);
-      const focusIdx = Math.round(targetProgress * maxIdx);
-      loader?.setFocusIndex(focusIdx);
-      drawCurrent(false);
+      if (duration > 0) {
+        applySeek(smoothProgress * Math.max(0, duration - 0.02));
+      }
 
       if (Math.abs(targetProgress - smoothProgress) >= 0.0005) {
         rafId = requestAnimationFrame(tick);
@@ -389,108 +172,16 @@ export function ScrollHero({
       const { progress, below } = getScrollProgress();
       targetProgress = progress;
       syncChromeState(progress, below);
-      if (heroVisible || !hasPaintedOnce) {
-        scheduleTick();
-      }
+      scheduleTick();
     };
 
-    // Draw the very first poster immediately using an ImageBitmap before manifest returns
-    const initialScroll = getScrollProgress();
-    targetProgress = initialScroll.progress;
-    smoothProgress = initialScroll.progress;
-    syncChromeState(initialScroll.progress, initialScroll.below);
-
-    const net = getNetworkConditions();
-    const initialWidth = pickFrameWidth(
-      window.innerWidth,
-      window.innerHeight - (window.innerWidth > 768 ? DESKTOP_NAV_SAFE_TOP : 0),
-      Math.min(window.devicePixelRatio || 1, 2),
-      manifest,
-      net,
-    );
-
-    const posterAbort = new AbortController();
-    fetch(formatFrameUrl(manifest, initialWidth, 0), { signal: posterAbort.signal })
-      .then((res) => (res.ok ? res.blob() : null))
-      .then((blob) => (blob ? createImageBitmap(blob) : null))
-      .then((bmp) => {
-        if (!bmp || disposed || hasPaintedOnce) {
-          bmp?.close();
-          return;
-        }
-        const rect = canvas.getBoundingClientRect();
-        cssW = Math.max(1, Math.round(rect.width || window.innerWidth));
-        cssH = Math.max(1, Math.round(rect.height || window.innerHeight));
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        safeTopCss = cssW > 768 ? DESKTOP_NAV_SAFE_TOP : 0;
-        canvas.width = Math.round(cssW * dpr);
-        canvas.height = Math.round(cssH * dpr);
-        blendCache = getEdgeBlendCache(
-          ctx,
-          blendCache,
-          canvas.width,
-          canvas.height,
-          cssW,
-          cssH,
-          bmp.width,
-          bmp.height,
-          safeTopCss,
-        );
-        drawContainedFrame(ctx, canvas.width, canvas.height, blendCache, bmp);
-        bmp.close();
-        hasPaintedOnce = true;
-      })
-      .catch(() => {
-        // Poster fetch fallback is handled by FrameLoader
-      });
-
-    // Load manifest & start progressive frame loader
-    const manifestAbort = new AbortController();
-    loadManifest(manifestAbort.signal).then((loaded) => {
-      if (disposed) return;
-      manifest = loaded;
-      const latestScroll = getScrollProgress();
-      targetProgress = latestScroll.progress;
-      smoothProgress = latestScroll.progress;
-      syncChromeState(latestScroll.progress, latestScroll.below);
-
-      const width = pickFrameWidth(
-        cssW,
-        cssH - safeTopCss,
-        Math.min(window.devicePixelRatio || 1, 2),
-        manifest,
-        getNetworkConditions(),
-      );
-
-      const initialFocus = Math.round(
-        latestScroll.progress * Math.max(0, manifest.frameCount - 1),
-      );
-
-      loader = new FrameLoader({
-        manifest,
-        width,
-        network: getNetworkConditions(),
-        initialFocusIndex: initialFocus,
-        onFrameReady: (readyIndex) => {
-          if (disposed) return;
-          const maxIdx = Math.max(0, manifest.frameCount - 1);
-          const wantedIdx = Math.round(smoothProgress * maxIdx);
-          // Redraw immediately when a closer frame finishes decoding
-          if (
-            !hasPaintedOnce ||
-            readyIndex === wantedIdx ||
-            Math.abs(readyIndex - wantedIdx) <= 8
-          ) {
-            drawCurrent(true);
-          }
-        },
-      });
-
-      resizeCanvas();
+    const onResize = () => {
+      const s = getScrollProgress();
+      targetProgress = s.progress;
+      syncChromeState(s.progress, s.below);
       scheduleTick();
-    });
+    };
 
-    // Pause animation loop while hero is scrolled off-screen
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -501,7 +192,6 @@ export function ScrollHero({
             const s = getScrollProgress();
             targetProgress = s.progress;
             syncChromeState(s.progress, s.below);
-            drawCurrent(false);
             scheduleTick();
           }
         }
@@ -510,46 +200,58 @@ export function ScrollHero({
     );
     observer.observe(section);
 
-    const onResize = () => {
-      resizeCanvas();
-      const s = getScrollProgress();
-      targetProgress = s.progress;
-      syncChromeState(s.progress, s.below);
-      scheduleTick();
-    };
+    // Ensure initial chrome state is correct immediately on mount / refresh
+    const initial = getScrollProgress();
+    targetProgress = initial.progress;
+    smoothProgress = initial.progress;
+    syncChromeState(initial.progress, initial.below);
 
+    if (video.readyState >= 1) {
+      onMetadata();
+    }
+
+    // Gentle prime so Edge keeps the hardware video decoder warm on first scroll
+    video.pause();
+
+    video.addEventListener('loadedmetadata', onMetadata);
+    video.addEventListener('seeked', onSeeked);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
 
     return () => {
       disposed = true;
-      posterAbort.abort();
-      manifestAbort.abort();
       stopLoop();
       observer.disconnect();
+      video.removeEventListener('loadedmetadata', onMetadata);
+      video.removeEventListener('seeked', onSeeked);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
-      loader?.destroy();
     };
   }, [reducedMotion]);
 
   if (reducedMotion) {
     return (
-      <section id="home" className="hero-static" aria-label={SITE_CONTENT.accessibility.heroHeading}>
-        <h1 className="visually-hidden">{SITE_CONTENT.accessibility.heroHeading}</h1>
+      <section
+        id="home"
+        className="hero-static"
+        aria-label={SITE_CONTENT.accessibility.heroHeading}
+      >
+        <h1 className="visually-hidden">
+          {SITE_CONTENT.accessibility.heroHeading}
+        </h1>
         <div className="hero-static__frame">
           <img
-            src="/frames/1280/0170.webp"
-            srcSet="/frames/768/0170.webp 768w, /frames/1280/0170.webp 1280w, /frames/1920/0170.webp 1920w"
-            sizes="(max-width: 768px) 100vw, 1920px"
+            src={POSTER_END}
             alt={SITE_CONTENT.accessibility.reducedMotionAlt}
             className="hero-static__img"
-            width={1280}
-            height={720}
+            width={1920}
+            height={1080}
             fetchPriority="high"
           />
         </div>
-        <p className="hero-static__note">{SITE_CONTENT.hero.reducedMotionNote}</p>
+        <p className="hero-static__note">
+          {SITE_CONTENT.hero.reducedMotionNote}
+        </p>
       </section>
     );
   }
@@ -561,12 +263,19 @@ export function ScrollHero({
       className="scroll-hero"
       aria-label={SITE_CONTENT.accessibility.heroHeading}
     >
-      <h1 className="visually-hidden">{SITE_CONTENT.accessibility.heroHeading}</h1>
+      <h1 className="visually-hidden">
+        {SITE_CONTENT.accessibility.heroHeading}
+      </h1>
       <div className="scroll-hero__sticky">
-        <canvas
-          ref={canvasRef}
-          className="scroll-hero__canvas"
-          role="img"
+        <video
+          ref={videoRef}
+          className="scroll-hero__media"
+          src={VIDEO_SRC}
+          poster={POSTER_START}
+          preload="auto"
+          muted
+          playsInline
+          disableRemotePlayback
           aria-label={SITE_CONTENT.accessibility.canvasAriaLabel}
         />
         <div ref={promptRef} className="scroll-hero__prompt" aria-hidden="true">
