@@ -7,7 +7,7 @@ import { IngredientMedia } from './SpiceArtwork';
 import '../styles/flavorShowcase.css';
 
 const DESKTOP_QUERY = '(min-width: 768px)';
-const AUTOPLAY_DELAY_MS = 3800;
+const AUTOPLAY_DELAY_MS = 2800;
 
 interface SpiceMeshEntry {
   mesh: THREE.Mesh;
@@ -187,7 +187,7 @@ export function FlavorShowcase() {
     const pouchW = 2.18;
     const pouchH = 3.02;
     const pouchGeo = createPouchGeometry(pouchW, pouchH);
-    const hitGeo = new THREE.PlaneGeometry(pouchW * 1.18, pouchH * 1.14);
+    const hitGeo = new THREE.PlaneGeometry(pouchW * 0.94, pouchH * 0.96);
     const mistGeo = new THREE.PlaneGeometry(5.6, 4.4);
     const spiceGeo = new THREE.PlaneGeometry(1, 1);
     disposableGeometries.push(pouchGeo, hitGeo, mistGeo, spiceGeo);
@@ -246,7 +246,7 @@ export function FlavorShowcase() {
       });
       disposableMaterials.push(hitMat);
       const hitMesh = new THREE.Mesh(hitGeo, hitMat);
-      hitMesh.position.z = 0.2;
+      hitMesh.position.z = 0.04;
       hitMesh.userData = { pouchIndex: index };
       pouchBody.add(hitMesh);
 
@@ -347,10 +347,37 @@ export function FlavorShowcase() {
       });
     };
 
-    const goToIndex = (nextIdx: number) => {
+    let autoplayTimer: number | null = null;
+    const startAutoplay = () => {
+      if (autoplayTimer !== null) {
+        window.clearInterval(autoplayTimer);
+      }
+      autoplayTimer = window.setInterval(() => {
+        if (
+          !isDesktopRef.current ||
+          reducedMotion ||
+          hoveredRef.current ||
+          !inViewRef.current
+        ) {
+          return;
+        }
+        // Only auto-advance once Page 2 is actually visible on screen (not while still on Page 1!)
+        const hostRect = host.getBoundingClientRect();
+        if (hostRect.top > window.innerHeight * 0.45 || hostRect.bottom < window.innerHeight * 0.55) {
+          return;
+        }
+        goToIndex(activeIdxRef.current + 1, false);
+      }, AUTOPLAY_DELAY_MS);
+    };
+
+    const goToIndex = (nextIdx: number, manual = true) => {
       const total = FLAVORS.length;
       const normalized = ((nextIdx % total) + total) % total;
       const prevIdx = activeIdxRef.current;
+
+      if (manual) {
+        startAutoplay();
+      }
 
       if (isDesktopRef.current && prevIdx !== normalized) {
         triggerExplode(entries[prevIdx], false);
@@ -496,15 +523,20 @@ export function FlavorShowcase() {
       }
       dragStartX = null;
 
-      // Only clicking a SIDE pouch rotates it into center (no sidebar/drawer on center click!)
+      // Prioritize side pouch clicks reliably so clicking any beside-center packet brings it to center
       if (!isDesktopRef.current) return;
       updatePointerFromClient(e.clientX, e.clientY);
       raycaster.setFromCamera(pointerNdc, camera);
       const hits = raycaster.intersectObjects(hitMeshes, false);
       if (hits.length > 0) {
-        const hitIdx = hits[0].object.userData.pouchIndex as number;
-        if (hitIdx !== activeIdxRef.current) {
-          goToIndex(hitIdx);
+        const sideHit = hits.find(
+          (h) => (h.object.userData.pouchIndex as number) !== activeIdxRef.current,
+        );
+        const topIdx = hits[0].object.userData.pouchIndex as number;
+        if (topIdx !== activeIdxRef.current) {
+          goToIndex(topIdx, true);
+        } else if (sideHit && hits.length > 1) {
+          goToIndex(sideHit.object.userData.pouchIndex as number, true);
         }
       }
     };
@@ -521,22 +553,7 @@ export function FlavorShowcase() {
       inViewRef.current = true;
     }
 
-    const autoplayTimer = window.setInterval(() => {
-      if (
-        !isDesktopRef.current ||
-        reducedMotion ||
-        hoveredRef.current ||
-        !inViewRef.current
-      ) {
-        return;
-      }
-      // Only auto-advance once Page 2 is actually visible on screen (not while still on Page 1!)
-      const hostRect = host.getBoundingClientRect();
-      if (hostRect.top > window.innerHeight * 0.45 || hostRect.bottom < window.innerHeight * 0.55) {
-        return;
-      }
-      goToIndex(activeIdxRef.current + 1);
-    }, AUTOPLAY_DELAY_MS);
+    startAutoplay();
 
     // Outward elbow leader lines & crisp borderless ivory labels (NEVER crossing center pouch!)
     const updateOverlay = (activeEntry: PouchEntry, w: number, h: number) => {
@@ -744,7 +761,7 @@ export function FlavorShowcase() {
     renderer.setAnimationLoop(animate);
 
     return () => {
-      window.clearInterval(autoplayTimer);
+      if (autoplayTimer !== null) window.clearInterval(autoplayTimer);
       renderer.setAnimationLoop(null);
       timer.dispose();
       ro.disconnect();
