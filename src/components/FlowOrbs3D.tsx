@@ -259,14 +259,65 @@ function createStageModel(
     }
     case 5:
     default: {
-      // 06 Shipping — golden global export meridian rings + luminous core
-      const core = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 16), glowMat);
-      const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.034, 12, 40), goldMat);
-      const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.03, 12, 40), goldMat);
-      r2.rotation.y = Math.PI / 2;
-      const r3 = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.026, 12, 40), glowMat);
-      r3.rotation.x = Math.PI / 2;
-      g.add(core, r1, r2, r3);
+      // 06 Shipping — sculpted 3D ocean cargo vessel with containers, bridge & wave line
+      const ship = new THREE.Group();
+
+      // Hull side profile extruded & beveled for a crisp freight-vessel silhouette
+      const hullShape = new THREE.Shape();
+      hullShape.moveTo(-0.42, -0.14);
+      hullShape.lineTo(0.32, -0.14);
+      hullShape.lineTo(0.48, 0.04);   // flared bow
+      hullShape.lineTo(0.28, 0.04);
+      hullShape.lineTo(-0.42, 0.02);
+      hullShape.closePath();
+
+      const hullGeo = new THREE.ExtrudeGeometry(hullShape, {
+        depth: 0.24,
+        bevelEnabled: true,
+        bevelThickness: 0.024,
+        bevelSize: 0.016,
+        bevelSegments: 2,
+      });
+      hullGeo.translate(0, 0, -0.12);
+      const hull = new THREE.Mesh(hullGeo, darkMat);
+
+      // Satin-gold waterline rail band hugging the hull sides
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.026, 0.285), goldMat);
+      rail.position.set(-0.02, -0.02, 0);
+
+      // Raised bridge deckhouse + smokestack funnel near stern
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 0.2), goldMat);
+      cabin.position.set(-0.26, 0.13, 0);
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.21), darkMat);
+      visor.position.set(-0.21, 0.18, 0);
+      const funnel = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.042, 0.13, 12), glowMat);
+      funnel.position.set(-0.32, 0.28, 0);
+      funnel.rotation.z = 0.16;
+
+      // Stacked export shipping containers along deck
+      const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.19), glowMat);
+      c1.position.set(-0.03, 0.09, 0);
+      const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.19), goldMat);
+      c2.position.set(0.16, 0.09, 0);
+      const c3 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.19), glowMat);
+      c3.position.set(0.04, 0.2, 0);
+
+      // Subtle curved golden sea wave crest beneath the keel
+      const waveCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.46, -0.22, 0.04),
+        new THREE.Vector3(-0.22, -0.18, 0.04),
+        new THREE.Vector3(0.0, -0.24, 0.04),
+        new THREE.Vector3(0.24, -0.18, 0.04),
+        new THREE.Vector3(0.46, -0.22, 0.04),
+      ]);
+      const wave = new THREE.Mesh(
+        new THREE.TubeGeometry(waveCurve, 24, 0.018, 8, false),
+        glowMat,
+      );
+
+      ship.add(hull, rail, cabin, visor, funnel, c1, c2, c3, wave);
+      ship.position.y = 0.02;
+      g.add(ship);
       break;
     }
   }
