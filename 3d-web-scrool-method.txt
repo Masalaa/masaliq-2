@@ -1,0 +1,311 @@
+================================================================================
+MASALIQ LANDING VIDEO — COMPLETE 3D WEB SCROLL-VIDEO METHOD
+File: 3d-web-scrool-method.txt
+Project: MASALIQ (Direct India-to-US Single-Origin Spice Supply)
+Updated: 2026-12-23
+================================================================================
+
+PURPOSE
+-------
+This guide documents every exact step used to turn a raw commercial video
+into a watermark-free, Full HD (1920x1080), crystal-clear, low-RAM/low-CPU,
+scroll-scrubbed landing hero strictly under 6 MB — plus every bug we hit
+and fixed along the way.
+
+--------------------------------------------------------------------------------
+PART 1 — WHY WE SWITCHED FROM IMAGE FRAMES TO A SHORT-GOP MP4
+--------------------------------------------------------------------------------
+Earlier approach:
+  - Extracting 192 separate WebP images (768px / 1280px / 1920px frame sets)
+    and drawing them to a <canvas> on scroll.
+  - Downsides: dozens/hundreds of HTTP requests, high RAM use when decoded
+    bitmaps sit in memory, slower initial load, and CPU spikes in Edge/Chrome.
+
+Final winning approach:
+  - Single muted 1920x1080 H.264 MP4 (<video preload="auto" muted playsInline>)
+  - Specially encoded with SHORT GOP (-g 12) and ZERO B-FRAMES (-bf 0)
+  - Scrubbed by exact video.currentTime through an exponential rAF damper
+  - Decoded directly on the GPU hardware video decoder (low RAM & low CPU)
+  - Total active payload: 5.71 MB (5.56 MB MP4 + 151 KB start poster)
+
+--------------------------------------------------------------------------------
+PART 2 — SOURCE VIDEO & WATERMARK REMOVAL PIPELINE
+Script: scripts/extract-frames.py
+--------------------------------------------------------------------------------
+Source input (kept untouched):
+  video/Spice_product_reveal_commercial_bf4a1589_1080p.mp4
+  - Resolution: 1920x1080
+  - Frame rate: 24 fps
+  - Frames: 192 frames (8.0 seconds)
+
+Step 2.1 — Low-CPU Sequential Frame Extraction
+  - Extracted frames sequentially to a temporary directory as PNGs
+    (0000.png .. 0191.png) with ffmpeg capped at -threads 2 so CPU & RAM
+    never spiked to 100%.
+
+Step 2.2 — Tight Watermark Detection & Masking (ALL 192 Frames)
+  - Bottom-right Veo sparkle icon + "Veo" wordmark lived inside a tight ROI:
+      ROI_X1 = 1796, ROI_Y1 = 964, ROI_X2 = 1906, ROI_Y2 = 1076
+  - Sampled quiet frames (0, 4, 8, 12, 16, 20, 160..191) to locate the static
+    watermark accurately without harming moving spice pods/gold streaks.
+  - Built connected-component mask (filtering tiny noise blobs, min_area = 18)
+    covering both the sparkle star and "Veo" text.
+
+Step 2.3 — Clean Background Reconstruction (Inpainting)
+  - Filled masked pixels using multi-scale harmonic fill.
+  - Added subtle adjacent dark-stone micro-grain so the repaired patch matches
+    the surrounding dark table texture instead of looking blurred/plastic.
+  - Preserved dark passing foreground objects (occluder protection) so moving
+    spice pods passing near the corner stayed natural.
+
+Step 2.4 — Flicker Fix on Frame 189
+  - Frame 189 had a subtle dark flicker near the end of the reveal.
+  - Replaced frame 189 with cleaned frame 188 for a rock-steady final logo hold.
+
+Step 2.5 — Visual Verification Sheet
+  - Saved a before/after contact sheet for key moments:
+      artifacts/watermark-before-after.png
+      Frames checked: 0 (start), 72 (golden streak), 144 (passing pod),
+      and 191 (final logo).
+
+--------------------------------------------------------------------------------
+PART 3 — ENCODING FOR CRISP PAUSE-ON-SCROLL UNDER 6 MB
+--------------------------------------------------------------------------------
+Step 3.1 — WebP Posters (Instant Paint + Reduced Motion)
+  - Frame 0   -> public/hero/poster-start.webp (quality=76, 151,016 bytes / 147 KB)
+                 Shown instantly before video decodes & preloaded in <head>.
+  - Frame 191 -> public/hero/poster-end.webp   (quality=78, 205,498 bytes / 201 KB)
+                 Shown statically if user has prefers-reduced-motion enabled.
+
+Step 3.2 — Exact FFmpeg Command (Copy-Paste Recipe)
+  ffmpeg -y -hide_banner -loglevel error \
+    -threads 2 \
+    -framerate 24 \
+    -start_number 0 \
+    -i clean_dir/%04d.png \
+    -an \
+    -vf "hqdn3d=1.0:1.0:2:2" \
+    -c:v libx264 \
+    -threads 2 \
+    -preset medium \
+    -b:v 5200k \
+    -maxrate 5800k \
+    -bufsize 10400k \
+    -g 12 \
+    -keyint_min 12 \
+    -bf 0 \
+    -pix_fmt yuv420p \
+    -movflags +faststart \
+    public/hero/masaliq-hero-1080.mp4
+
+  WHY EVERY FLAG MATTERS:
+  - -an                  Removes silent/unused audio track (smaller + cleaner).
+  - hqdn3d=1.0:1.0:2:2   Light temporal/spatial denoise for cleaner compression
+                         and crisp dark gradients without banding or mosquito noise.
+  - -g 12 -keyint_min 12 Forces a FULL sharp I-frame (keyframe) every 0.5 seconds
+                         (every 12 frames at 24 fps). Fast forward & backward seek!
+  - -bf 0                ZERO B-frames. Every frame depends only on past frames,
+                         NEVER future frames — completely fixes blurry/broken/
+                         glitchy pixels when paused mid-scroll!
+  - -b:v 5200k           High Full HD bitrate tuned to keep MP4 at 5.56 MB.
+    -maxrate 5800k       Caps bitrate spikes while preserving fine gold dust/smoke.
+    -bufsize 10400k      VBV buffer for consistent frame quality.
+  - -pix_fmt yuv420p     Universal browser hardware decoding (Edge/Chrome/Safari).
+  - -movflags +faststart Moves moov atom to the front so metadata loads & seeking
+                         begins immediately before the whole file downloads.
+  - -threads 2           Prevents CPU from pegging at 100% during local encoding.
+
+Step 3.3 — Strict Payload Ceiling & Manifest
+  - Script enforces MAX_TOTAL_BYTES = 5,850,000 bytes (MP4 + start poster).
+  - Actual verified outputs (public/hero/manifest.json):
+      masaliq-hero-1080.mp4 : 5,562,184 bytes (5.56 MB)
+      poster-start.webp     :   151,016 bytes (147 KB)
+      poster-end.webp       :   205,498 bytes (201 KB)
+      Total active load     : 5,713,200 bytes (5.71 MB) -> strictly < 6.0 MB!
+      Background match hex  : #111714
+
+--------------------------------------------------------------------------------
+PART 4 — FULL-SCREEN STICKY LAYOUT & TRANSITION TIMING (CSS)
+File: src/styles/main.css
+--------------------------------------------------------------------------------
+Scroll Track Design:
+  .scroll-hero {
+    position: relative;
+    block-size: 500vh;      /* 0..300vh scrubs video, 300..500vh holds logo */
+    background-color: var(--bg);
+  }
+
+  .scroll-hero__sticky {
+    position: sticky;
+    inset-block-start: 0;
+    inline-size: 100%;
+    block-size: 100vh;
+    block-size: 100dvh;     /* Accounts for mobile browser address bar */
+    background-color: var(--bg);
+    overflow: hidden;
+  }
+
+  .scroll-hero__media {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    background-color: var(--bg);
+    object-fit: cover;       /* Full-bleed edge-to-edge on laptop/desktop */
+    object-position: 50% 0%; /* Anchors top so lotus logo clears the navbar */
+  }
+
+  /* Portrait phones: keep all 5 pouches uncropped */
+  @media (max-aspect-ratio: 11/10) {
+    .scroll-hero__media {
+      object-fit: contain;
+      object-position: 50% 50%;
+    }
+  }
+
+WHY 500vh?
+  - Progress 0.0 -> 1.0 maps strictly across:
+      scrollable = section.offsetHeight - window.innerHeight * 2  (300vh)
+  - During 0..300vh: video scrubs cleanly from 0.00s -> 7.98s (100% finished).
+  - During 300..500vh: the finished MASALIQ logo holds steady full-screen while
+    Screen 2 rises up over it like a curtain.
+  - Result: Screen 2 NEVER cuts over the video before the reveal finishes!
+
+--------------------------------------------------------------------------------
+PART 5 — SMOOTH SCROLL-SCRUBBING ENGINE (REACT + LENIS)
+Files: src/components/ScrollHero.tsx, src/components/SmoothScroll.tsx
+--------------------------------------------------------------------------------
+Step 5.1 — HTML Video Attributes
+  <video
+    ref={videoRef}
+    src="/hero/masaliq-hero-1080.mp4"
+    poster="/hero/poster-start.webp"
+    preload="auto"
+    muted
+    playsInline
+    disableRemotePlayback
+  />
+  - Preloaded poster in BaseLayout.astro <head>:
+      <link rel="preload" as="image" type="image/webp" href="/hero/poster-start.webp" />
+  - On mount, call video.pause() once to prime Edge/browser hardware decoder.
+
+Step 5.2 — Smooth Wheel Input (Lenis)
+  - Lenis wraps page wheel/touch scroll (duration: 1.12, smoothWheel: true,
+    touchMultiplier: 1.4).
+  - Bound to gsap.ticker with gsap.ticker.lagSmoothing(0) and
+    lenis.on('scroll', ScrollTrigger.update) so every scroll section stays
+    in lockstep with zero jitter.
+
+Step 5.3 — Scroll Progress Calculation
+  const rect = section.getBoundingClientRect();
+  const scrollable = Math.max(1, section.offsetHeight - window.innerHeight * 2);
+  const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+
+Step 5.4 — Time-Based Exponential Damping (Butter-Smooth at 60Hz & 120Hz)
+  const SMOOTH_LAMBDA = 11;
+  const dt = Math.min(0.1, Math.max(0.001, (now - lastTimestamp) / 1000));
+  const factor = 1 - Math.exp(-SMOOTH_LAMBDA * dt);
+  smoothProgress += (targetProgress - smoothProgress) * factor;
+  - Identical feel across 60Hz laptops, 120Hz displays, and variable trackpads.
+
+Step 5.5 — Safe Exact Seeking (NEVER Use fastSeek!)
+  const SEEK_EPSILON_SEC = 0.012; // ~half a frame at 24fps
+  - Never call video.fastSeek() — fastSeek snaps coarsely to keyframes and
+    causes jumpy/blurry frame pauses.
+  - Always set video.currentTime = clamped for pixel-accurate crisp pauses.
+  - Clamp maxTime = Math.max(0, duration - 0.02) so the final frame never
+    flashes blank past EOF.
+  - Seek Gate (prevents Edge decoder queue stalls):
+      1. If video.seeking is true, save desiredTime and DO NOT spam seeks.
+      2. When the browser fires the 'seeked' event, if desiredTime differs from
+         video.currentTime by >= 0.012s, apply the latest desiredTime.
+      3. Skip tiny moves < 0.012s so CPU doesn't re-decode the same frame.
+
+Step 5.6 — Zero Idle CPU/RAM Usage
+  - Auto-stop rAF loop as soon as |targetProgress - smoothProgress| < 0.0005.
+  - IntersectionObserver (rootMargin: '120px 0px') cancels rAF immediately
+    when scrolled past the hero into Screens 2-6.
+  - Passive scroll & resize listeners ({ passive: true }).
+  - Full cleanup on unmount (disconnect observer, cancel rAF, remove listeners).
+
+Step 5.7 — Navbar & Scroll Prompt Sync
+  - Scroll prompt fades cleanly out between progress 0.04 and 0.14.
+  - Floating split glass navbar stays visible ONLY while on the landing hero
+    (rect.bottom > window.innerHeight * 2.15 in Navbar.tsx) and hides cleanly
+    before Screen 2 starts so it never crowds content below.
+
+Step 5.8 — Reduced Motion Accessibility
+  - When prefers-reduced-motion: reduce is active, ScrollHero skips video
+    scrubbing entirely and renders crisp static /hero/poster-end.webp.
+
+--------------------------------------------------------------------------------
+PART 6 — CACHING & DEPLOYMENT HEADERS
+File: public/_headers
+--------------------------------------------------------------------------------
+  /hero/*
+    Cache-Control: public, max-age=31536000, immutable
+    X-Content-Type-Options: nosniff
+
+  /hero/manifest.json
+    Cache-Control: public, max-age=300, must-revalidate
+    X-Content-Type-Options: nosniff
+
+  NOTE: Byte-range requests (Accept-Ranges: bytes / HTTP 206) are required for
+  smooth MP4 seeking on servers. Standard CDNs (Cloudflare Pages, Vercel,
+  Netlify) support Range requests automatically. For local Python test servers,
+  serve HTTP 206 manually for Range headers!
+
+--------------------------------------------------------------------------------
+PART 7 — BUGS WE HIT & HOW WE FIXED THEM
+--------------------------------------------------------------------------------
+1. Glitchy/broken pixels when paused mid-scroll
+   -> Cause: Long GOP + B-frames + fastSeek.
+   -> Fix: Re-encoded with -g 12 -keyint_min 12 -bf 0 + exact video.currentTime.
+
+2. High CPU/RAM usage (up to 100%)
+   -> Cause: Large decoded image sequences + unthrottled seeks + multi-thread encode.
+   -> Fix: Single GPU-decoded MP4, seek-gate via video.seeking/'seeked',
+           0.012s epsilon, auto-stopping rAF, IntersectionObserver, and
+           ffmpeg -threads 2.
+
+3. Next section overlapping BEFORE video finished
+   -> Cause: Track height matched video scroll only with no hold buffer.
+   -> Fix: Extended track to 500vh and mapped progress to (offsetHeight - 200vh),
+           leaving a steady finished-logo hold during the Screen 2 curtain rise.
+
+4. Top lotus emblem crowded against navbar on laptop screens
+   -> Cause: Default object-position centered vertically.
+   -> Fix: object-fit: cover; object-position: 50% 0%; on desktop + transparent
+           hero-only split glass navbar.
+
+5. Watermark sparkle + "Veo" icon in bottom-right corner
+   -> Fix: ROI mask [1796,964,1906,1076] + multi-scale harmonic fill + matching
+           stone micro-grain across all 192 frames before encoding.
+
+6. Subtle dark flicker on frame 189
+   -> Fix: Replaced frame 189 with cleaned frame 188 before MP4 encoding.
+
+7. Local Playwright Edge test server wouldn't seek smoothly
+   -> Cause: Python's default SimpleHTTPRequestHandler lacks HTTP 206 Range replies.
+   -> Fix: Added custom RangeHandler returning 206 Partial Content with
+           Accept-Ranges: bytes.
+
+--------------------------------------------------------------------------------
+PART 8 — REUSABLE CHECKLIST FOR FUTURE 3D / SCROLL-VIDEO PROJECTS
+--------------------------------------------------------------------------------
+[ ] Clean/prepare source footage first (watermark, flicker, aspect ratio).
+[ ] Keep source video untouched; output cleaned frames & posters separately.
+[ ] Export crisp poster-start.webp (frame 0) + poster-end.webp (final frame).
+[ ] Encode H.264 MP4 with: -an, -g 12, -keyint_min 12, -bf 0, -pix_fmt yuv420p,
+    -movflags +faststart, gentle hqdn3d denoise, -threads 2.
+[ ] Verify total payload (MP4 + poster-start.webp) fits your target budget (< 6 MB).
+[ ] Use sticky 100dvh container inside a taller scroll track (add hold buffer!).
+[ ] Preload poster-start.webp in <head>; set muted, playsInline, preload="auto".
+[ ] Pair Lenis smooth scroll with time-based exponential rAF damping.
+[ ] Seek with exact currentTime gated by video.seeking + 'seeked' + epsilon.
+[ ] Stop rAF when settled AND via IntersectionObserver when off-screen.
+[ ] Add prefers-reduced-motion static poster fallback.
+[ ] Verify on Microsoft Edge (desktop + mobile) with HTTP 206 Range support.
+
+================================================================================
+END OF GUIDE
+================================================================================

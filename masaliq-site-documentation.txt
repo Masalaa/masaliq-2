@@ -1,0 +1,377 @@
+================================================================================
+MASALIQ — COMPLETE SITE ARCHITECTURE, TECH STACK & THREE.JS DOCUMENTATION
+File: masaliq-site-documentation.txt
+Repository: https://github.com/Masalaa/masaliq-2.git (branch: main @ 087aa88)
+Updated: 2026-12-23
+Companion Guide: 3d-web-scrool-method.txt (detailed landing-video pipeline)
+================================================================================
+
+1. PROJECT OVERVIEW & BRAND POSITIONING
+--------------------------------------------------------------------------------
+MASALIQ is a single-page luxury B2B flagship website for direct India-to-US
+single-origin Indian spice supply (Kerala estates -> US chefs, specialty
+grocers, roasters, CPG brands, and importers).
+
+Brand & Content Rules:
+  - Strictly B2B trade positioning: NO retail $ USD prices, NO shopping cart,
+    NO ISO/FDA/HACCP/FSSAI badges, NO pushy "Bulk Orders" phrasing.
+  - Palette:
+      Obsidian Charcoal : #0F1311 (dark editorial screens & hero background)
+      Warm Cream        : #F6F3EC (editorial contrast screens 3 & 5)
+      Satin Gold        : #D4AF37 (hairlines, active underlines, glow accents)
+      Warm Ivory        : #F5F2EB (primary light typography & US active pills)
+      Deep Charcoal Ink : #171A18 (body typography on cream screens)
+  - Typography (Google Fonts):
+      Display Headings  : Cormorant Garamond (500, 600, 700, italic 500)
+      UI & Body Text    : Plus Jakarta Sans (400, 500, 600, 700)
+  - Accessibility:
+      Skip link, semantic landmarks, aria-pressed/aria-live, inert attribute
+      on off-screen nav/drawer, and prefers-reduced-motion fallbacks.
+
+--------------------------------------------------------------------------------
+2. COMPLETE TECH STACK & VERSIONS (package.json & astro.config.mjs)
+--------------------------------------------------------------------------------
+  Framework / SSG   : Astro ^7.5.3 (output: 'static', <ClientRouter />)
+                      dev server configured on port 5173
+                      devToolbar: { enabled: false }
+                      prefetch: { prefetchAll: true, defaultStrategy: 'hover' }
+  UI Islands        : React ^19.0.0 + React DOM ^19.0.0 + @astrojs/react ^7.1.11
+  Language/Bundler  : TypeScript ^5.7.3 + Vite ^6.2.0
+  3D / WebGL        : Three.js ^0.188.0 + @types/three ^0.188.0
+  Animations        : GSAP ^3.15.1 (core + ScrollTrigger)
+  Smooth Scrolling  : Lenis ^1.3.32
+  Styling           : Modular vanilla CSS (4 stylesheets, GPU-only properties)
+  Media Tooling     : Python (NumPy, Pillow, Playwright Edge) + FFmpeg libx264
+  Legacy Unused Dep : swiper ^14.5.0 (still in package.json from an earlier
+                      prototype; NOT imported anywhere — Screen 2 uses Three.js)
+
+--------------------------------------------------------------------------------
+3. PROJECT FOLDER STRUCTURE
+--------------------------------------------------------------------------------
+src/
+  layouts/
+    BaseLayout.astro          Global HTML shell, fonts, favicon, ClientRouter,
+                              persistent SmoothScroll + Navbar, MasalaFooter
+  pages/
+    index.astro               Main 6-screen B2B flagship page
+    about.astro               Redirect -> /#kerala-to-us
+    products.astro            Redirect -> /#products
+    contact.astro             Redirect -> /#enquire
+  components/
+    SmoothScroll.tsx          Lenis smooth scroll synced with GSAP ticker
+    Navbar.tsx                Hero-only split frosted-glass floating islands
+    ScrollHero.tsx            Screen 1 — 1080p MP4 scroll-scrubbed hero
+    FlavorShowcase.tsx        Screen 2 — Three.js 3D 5-flavor exploded showcase
+    FlavorDetailDrawer.tsx    Slide-over botanical profile drawer (Screen 2)
+    SpiceArtwork.tsx          Fallback/helper image artwork for ingredients
+    KeralaToUsSection.tsx     Screen 3 — stationary fixed-canvas estate reveal
+    SupplySpecsSection.tsx    Screen 4 — 380vh sticky obsidian spec showcase
+    SpiceFlowSection.tsx      Screen 5 — progressive SVG S-curve journey
+    FlowOrbs3D.tsx            Single-WebGL-context 3D gold models for Screen 5
+    TradeEnquirySection.tsx   Screen 6 — minimalist US B2B inquiry & receipt
+    MasalaFooter.tsx          Doodle-inspired wordmark footer with spice cutouts
+  content/
+    flavorsData.ts            5 flavor definitions, glow hexes, coordinates
+    siteContent.ts            Shared accessibility & hero copy
+  styles/
+    main.css                  Tokens, base rules, hero sticky layout, reset
+    flavorShowcase.css        Screen 2 layout, leader lines, labels, drawer
+    site.css                  Navbar glass islands, mobile drawer, footer
+    tradeScreens.css          Screens 3, 4, 5, 6 & responsive breakpoints
+  utils/
+    submitEnquiry.ts          Trade inquiry POST handler + preview fallback
+
+public/
+  _headers                    Cloudflare Pages caching & security headers
+  hero/
+    masaliq-hero-1080.mp4     5.56 MB watermark-free 1080p short-GOP MP4
+    poster-start.webp         147 KB frame 0 instant-paint poster
+    poster-end.webp           201 KB frame 191 reduced-motion static image
+    manifest.json             Verified dimensions, GOP, bitrate, byte counts
+  images/
+    kerala-estate.webp        868 KB Screen 3 stationary estate canvas
+    kerala-basket.webp        204 KB legacy asset (unused after inset removal)
+    supply-spices-dark.webp   336 KB Screen 4 — 01 FORMATS
+    supply-02-grades.webp      88 KB Screen 4 — 02 GRADES (basalt bowls)
+    supply-03-packs.webp       71 KB Screen 4 — 03 PACK SIZES (pouches + jute)
+    supply-04-lots.webp       141 KB Screen 4 — 04 MINIMUM ORDER (5-pouch lot)
+    supply-05-label.webp       38 KB Screen 4 — 05 PRIVATE LABELLING
+  spices/
+    garam-masala/             pouch.webp, powder.webp, spice-1..6.webp
+    turmeric/                 pouch.webp, powder.webp, spice-1..4.webp
+    chilli/                   pouch.webp, powder.webp, spice-1..4.webp
+    coriander/                pouch.webp, powder.webp, spice-1..4.webp
+    cardamom/                 pouch.webp, powder.webp, spice-1..4.webp
+
+scripts/
+  extract-frames.py           Watermark removal + GOP-12 MP4 + WebP posters
+  clean_scene_images.py       NumPy + Pillow FFT watermark unblending
+  cutout_spices.py            Background removal for transparent spice cutouts
+  make_powder_mists.py        Generates flavor-tinted powder burst layers
+  make_supply_studio_plates.py Older plate composer (DO NOT re-run; overwrites
+                              new generated 02, 03, and 05 images!)
+  verify_site.py              Automated Playwright Microsoft Edge checks
+
+Untracked local folder (kept out of git):
+  wire-diagram/               Reference wireframes
+
+--------------------------------------------------------------------------------
+4. HOW ASTRO + REACT + LENIS + GSAP + THREE.JS WORK TOGETHER
+--------------------------------------------------------------------------------
+1. Astro renders static HTML at build time for instant first paint and mounts
+   React islands only where interactivity lives:
+     - client:load    -> SmoothScroll, Navbar, ScrollHero, KeralaToUsSection,
+                         SupplySpecsSection, SpiceFlowSection,
+                         TradeEnquirySection, MasalaFooter
+     - client:visible -> FlavorShowcase (delays WebGL work until approached)
+   SmoothScroll and Navbar use transition:persist so they never re-mount.
+
+2. Lenis (SmoothScroll.tsx) smooths wheel/touch momentum (duration: 1.12) and
+   drives GSAP ScrollTrigger from ONE unified tick loop:
+     lenis.on('scroll', ScrollTrigger.update);
+     gsap.ticker.add((time) => lenis.raf(time * 1000));
+     gsap.ticker.lagSmoothing(0);
+   This prevents competing requestAnimationFrame timers and keeps sticky
+   curtains, video seeks, and SVG path draws synchronized.
+
+3. Both Three.js stages pause/skip rendering when off-screen using
+   IntersectionObserver, keeping laptop CPU/RAM cool during normal browsing.
+
+--------------------------------------------------------------------------------
+5. SCREEN-BY-SCREEN BREAKDOWN & THREE.JS DEEP DIVE
+--------------------------------------------------------------------------------
+
+--- GLOBAL NAVBAR (Navbar.tsx) ---
+  - Split floating frosted-glass islands on desktop:
+      Left island  : Mini gold lotus SVG (unique useId() gradient) + MASALIQ
+      Right island : Home, Spices, Supply, Process, Enquire + divider + CTA
+  - Hero-only rule: Visible while hero rect.bottom > innerHeight * 2.15; smoothly
+    hides (is-hero-hidden + inert) once you leave Screen 1 so lower editorial
+    sections stay uncluttered.
+  - Mobile (< 768px): Compact glass bar + full-screen obsidian drawer.
+
+--- SCREEN 1: SCROLL-SCRUBBED HERO (ScrollHero.tsx) ---
+  (See 3d-web-scrool-method.txt for the full pipeline & FFmpeg recipe.)
+  - 500vh sticky track (0..300vh scrubs 8.0s MP4; 300..500vh holds final logo
+    steady while Screen 2 rises over it like a curtain).
+  - Exact video.currentTime seeking gated by video.seeking/'seeked' + 0.012s
+    epsilon + exponential damping (SMOOTH_LAMBDA = 11).
+  - Desktop: object-fit: cover; object-position: 50% 0%.
+    Portrait phones: object-fit: contain (keeps all 5 pouches uncropped).
+
+--- SCREEN 2: 3D 5-FLAVOR EXPLODED SHOWCASE (FlavorShowcase.tsx) ---
+  HOW THREE.JS IS BUILT HERE:
+  - Renderer:
+      WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
+      Pixel ratio capped at 2; ACESFilmicToneMapping (exposure 1.08);
+      transparent clear color so CSS radial ambient glow shows behind the 3D scene.
+  - Camera:
+      PerspectiveCamera(34 deg FOV, aspect, near 0.1, far 40) at (0, 0.12, 7.6).
+  - Lighting Rig (studio 3-point + dynamic flavor backlight):
+      1. HemisphereLight (warm ivory #fff5dc sky, deep forest #16221b ground, 1.4)
+      2. Key DirectionalLight (#fff1d4, intensity 2.2) from upper-front-right
+      3. Rim DirectionalLight (satin gold #d4af37, intensity 2.6) from back-left
+      4. PointLight tinted live to the active flavor's glowColor (intensity 15)
+  - Curved 3D Foil Pouch Geometry (createPouchGeometry):
+      Starts as PlaneGeometry(w, h, 18, 26). Each vertex Z is displaced by:
+        verticalEnvelope * horizEnvelope * 0.16
+      This pinches the top heat-seal flat (v > 0.84) and puffs the belly outward
+      with cosine side tapering, then calls computeVertexNormals() for realistic
+      curved foil specular highlights!
+  - Circular Ring Carousel (circularOffset):
+      Arranges 5 pouches mathematically along a smooth wraparound ring driven by
+      GSAP tweening ring.value (0.78s, power3.inOut).
+      Auto-advances every 2800ms ONLY when Screen 2 is on screen and not hovered.
+  - Cutout Ingredients & Powder Mist:
+      Each spice image loads with SRGBColorSpace + max anisotropy onto a flat
+      DoubleSide MeshBasicMaterial plane behind the pouch (renderOrder 3,
+      depthWrite: false) preserving native image aspect ratio (userData.baseW/H).
+      A powder.webp mist layer sits directly behind the pouch.
+  - Raycaster Hover & Side-Pouch Clicks:
+      Raycaster tests invisible hitMeshes for each pouch.
+      - Clicking a side pouch brings it smoothly to center.
+      - Hovering the ACTIVE pouch ONLY explodes it once settled at center
+        (!isRotating && Math.abs(root.position.x) < 0.28).
+      - GSAP tweens entry.explodeState.value (0 -> 1 in 0.56s with back.out(1.65)
+        spring; retracts in 0.35s power2.inOut).
+      - Neighboring pouches dim & nudge outward to clear space for labels.
+  - 3D -> 2D Leader Lines & Labels (updateOverlay):
+      Projects each 3D spice's world position through tmpProj.project(camera)
+      into screen pixel coordinates every frame, updating thin gold dotted SVG
+      elbow lines and horizontal ivory HTML labels that NEVER cross the pouch.
+  - Mobile (< 768px):
+      Single centered auto-exploded pouch + 5 tappable flavor buttons.
+  - Detail Drawer (FlavorDetailDrawer.tsx):
+      React portal guarded by mounted state (fixes Astro SSR hydration #418).
+      Shows origin story, Heat/Aroma/Earthiness bars, and botanical list.
+      Clicking "Enquire About This Spice" dispatches:
+        window.dispatchEvent(new CustomEvent('masaliq:enquire-spice', { detail: name }))
+      which scrolls to Screen 6 and auto-selects that spice.
+
+--- SCREEN 3: KERALA TO THE US (KeralaToUsSection.tsx) ---
+  - Warm cream (#F6F3EC) two-column editorial split.
+  - Left photo uses a TRUE stationary fixed-canvas reveal:
+      .kerala-estate-canvas uses position: fixed (never translates or zooms!)
+      while its scrolling container masks it via clip-path: inset(0 round 18px).
+      (Note: works because .lower-pages has no transform/filter/overflow: hidden.)
+  - Right column lists 5 sourcing regions (Idukki, Wayanad, Guntur & Byadgi,
+    Malabar, Rajasthan & Kerala) + obsidian "Enquire to Order ->" CTA.
+
+--- SCREEN 4: TAILORED SUPPLY SPECIFICATIONS (SupplySpecsSection.tsx) ---
+  - Outer .supply-track is 380vh tall; inner section uses CSS position: sticky
+    at top: 0 for smooth scroll-pinned progression without JS pin jitter.
+  - Left illuminated vertical hairline rail with glowing gold progress bar driven
+    by GSAP ScrollTrigger across 5 clickable milestones (01 FORMATS .. 05 PRIVATE
+    LABELLING).
+  - Right borderless radial-masked studio plates crossfade via GSAP per step:
+      01 supply-spices-dark.webp   (whole botanicals & ground spice mounds)
+      02 supply-02-grades.webp     (3 basalt bowls: cardamom, pepper, turmeric)
+      03 supply-03-packs.webp      (emerald pouches + burlap sack of turmeric)
+      04 supply-04-lots.webp       (5-pouch lot lineup on glossy obsidian)
+      05 supply-05-label.webp      (matte black pouch, smoked jar, brass spoon)
+  - Screen 5 overlaps Screen 4 like a rising curtain via margin-block-start: -100dvh.
+  - Mobile (< 900px): switches to a clean vertical non-pinned accordion.
+
+--- SCREEN 5: THE SPICE FLOW (SpiceFlowSection.tsx + FlowOrbs3D.tsx) ---
+  SCROLL PROGRESSIVE CHAIN:
+  - Central golden SVG S-curve animated via stroke-dasharray / stroke-dashoffset
+    + moving comet dot synced to viewport vertical middle (start: 'top 52%',
+    end: 'bottom 52%', scrub: 0.45).
+  - Zero React re-renders during scroll: ScrollTrigger onUpdate directly toggles
+    CSS classes (.is-revealed, .is-completed, .is-current) and updates the stage
+    pill textContent via ref.
+  - Thresholds are computed from each .flow-orb's vertical position inside the
+    chain so stages 02-06 (icon AND text) stay hidden until touched by the line.
+
+  HOW THREE.JS IS BUILT IN FlowOrbs3D.tsx:
+  - SINGLE shared WebGL context (not 6 canvases!) overlaid transparently across
+    the entire .flow-chain container, synced via ResizeObserver.
+  - Camera (CRITICAL BUG WE CAUGHT & FIXED):
+      OrthographicCamera(-cw/2, cw/2, ch/2, -ch/2, near: 0.1, far: 1000)
+      camera.position.z = 400
+      (Originally z=5, far=20 clipped right through ~92px scaled meshes! Moving
+      to z=400, far=1000 keeps every 3D vertex safely inside the frustum.)
+  - Lighting & Materials:
+      HemisphereLight + warm key DirectionalLight + gold rim DirectionalLight.
+      3 shared PBR MeshStandardMaterials:
+        goldMat : satin antique gold (#d49c24, metalness 0.86, DoubleSide)
+        glowMat : luminous champagne gold (#ffe184, emissiveIntensity 0.56)
+        darkMat : warm bronze-obsidian (#2e2a1f, metalness 0.64, DoubleSide)
+  - Exact DOM-to-3D Sync (zero mid-transition shrinking):
+      For each revealed step, reads orb.getBoundingClientRect() for (cx, cy) and
+      uses UN-TRANSFORMED orb.offsetWidth (not r.width!) to compute targetScale
+      so CSS scale-in transitions never lock models small. Smoothly lerps scale
+      and rotates each model continuously (faster when active).
+      All 6 models have NO black circle containers — they float freely with a
+      layered golden drop-shadow filter on the canvas + soft cream-to-gold halo
+      aura (.flow-orb__aura) hiding the S-curve gently behind each icon.
+  - The 6 Sculpted Procedural 3D Geometries:
+      01 Sourcing    : CatmullRomCurve3 + TubeGeometry stem, 2 extruded pointed
+                       veined leaves (Shape + ExtrudeGeometry), bud, base ring
+      02 Cleaning    : Tilted golden mesh sieve/sifter pan (Cylinder walls,
+                       Torus lips, crisscross wire rods, handle) + 2 four-point
+                       OctahedronGeometry sparkle stars
+      03 Grinding    : LatheGeometry bronze mortar bowl + foot/rim torus +
+                       angled CapsuleGeometry golden pestle
+      04 Lab Testing : LatheGeometry Erlenmeyer flask + ConeGeometry luminous
+                       extract + floating drop sphere
+      05 Packing     : Vertex-sculpted BoxGeometry stand-up pouch (pinched side
+                       seams, flat crimped top lip, pillowed belly, flared base)
+                       + horizontal gold heat-seal strip, crimp ribs, front/back
+                       trim bars & diamond crest
+      06 Shipping    : ExtrudeGeometry flared-bow cargo ship hull + gold rail +
+                       bridge deckhouse/visor/funnel + 3 stacked shipping
+                       containers + TubeGeometry golden wave arc
+  - Memory Hygiene:
+      THREE.Timer (modern r186+ replacement for Clock), IntersectionObserver
+      pauses rendering off-screen, full unmount disposal of materials,
+      geometries, timer, observers, and renderer.
+  - Mobile Alignment:
+      svgCenterDiffPx verified at 0 on both 1440x900 desktop & 390x844 mobile;
+      SVG comet dot hidden on < 900px so preserveAspectRatio cannot squish it.
+
+--- SCREEN 6: MINIMALIST US B2B INQUIRY (TradeEnquirySection.tsx) ---
+  - Calm obsidian (#0F1311) 2-column US wholesale layout:
+      Left  : US Wholesale & Trade eyebrow, balanced 2-line display heading,
+              US ports (NY/NJ, LA, Houston), 5-business-day sample dispatch,
+              export@masaliqspices.com
+      Right : Segmented intent bar (Sample Kit / Wholesale Quote / Private Label)
+              with dynamic button text; crisp ivory checkmark multi-select spice
+              chips with Select all/Reset; underline format tabs (Whole
+              Botanicals / Cold-Ground / Custom Blend); 4 clean US fields +
+              expandable volume/notes toggle.
+  - Submission (src/utils/submitEnquiry.ts):
+      Reads import.meta.env.PUBLIC_ENQUIRY_ENDPOINT (works with Web3Forms,
+      Formspree, or custom API). When unset locally, gracefully returns a
+      preview receipt with generated reference ID (MSQ-YYMMDD-XXXX).
+
+--- FOOTER (MasalaFooter.tsx) ---
+  - Inspired by doodle-crew footer layout: giant MASALIQ wordmark with 6 real
+    transparent spice cutouts perched along the top edge (cinnamon, turmeric,
+    star anise, chilli, coriander, cardamom), gentle float motion, hover recipe
+    pairing tooltips, subtle golden SVG doodles, and anchor links.
+
+--------------------------------------------------------------------------------
+6. PYTHON MEDIA & QA SCRIPTS
+--------------------------------------------------------------------------------
+  extract-frames.py         Cleans Veo watermark across 192 frames, fixes frame
+                            189 flicker, encodes 1080p GOP-12 / 0-B-frame MP4 +
+                            WebP posters + manifest.json (capped at -threads 2).
+  clean_scene_images.py     Pure NumPy + Pillow FFT cross-correlation & reverse
+                            alpha unblend for removing scene watermarks.
+  cutout_spices.py          Creates crisp transparent .webp spice cutouts.
+  make_powder_mists.py      Synthesizes radial powder burst mist textures.
+  make_supply_studio_plates.py  Legacy plate compositor (DO NOT re-run; it would
+                                overwrite the bespoke 02, 03, and 05 images!).
+  verify_site.py            Playwright headless Microsoft Edge verification
+                            (with HTTP 206 RangeHandler for smooth MP4 seeking).
+
+--------------------------------------------------------------------------------
+7. DEPLOYMENT, CACHING & BUILD COMMANDS
+--------------------------------------------------------------------------------
+  Local dev   : npm run dev            (http://localhost:5173, toolbar off)
+  Type check  : npx tsc --noEmit
+  Prod build  : npm run build          (static output to dist/)
+  Preview     : npm run preview
+  Env var     : PUBLIC_ENQUIRY_ENDPOINT (optional; enables live form POSTs)
+  Caching     : public/_headers caches /hero/* and /assets/* as immutable
+                1-year assets, manifest.json for 5 min with must-revalidate,
+                and applies nosniff / SAMEORIGIN / strict-origin headers.
+
+--------------------------------------------------------------------------------
+8. EVOLUTION / GIT HISTORY SUMMARY (main)
+--------------------------------------------------------------------------------
+  9ca5bec  Initial landing page source & multi-resolution frame sets
+  c9c8501  Switched to watermark-free full-bleed 1080p scroll hero < 6 MB
+  1f5db42  Built Three.js 3D 5-flavor exploded showcase + 22 cutouts & mists
+  5753457  Reliable side-pouch clicks + 2800ms autoplay
+  778790e  Settled-center hover guard before exploding active pouch
+  46020ed  Transparent hero navbar & removed raw placeholder copy
+  f35b87b  Upgraded to Astro + @astrojs/react + split glass navbar
+  d953200  Disabled Astro dev toolbar & set port 5173
+  c003946  Added doodle-inspired MasalaFooter with perched spices
+  1943f52  Full B2B India-to-US pivot & Screens 3-6 (removed D2C cart/prices)
+  a0785e7  Ignored Python __pycache__/
+  74d72c4  Stationary fixed-canvas Screen 3 reveal + Screen 4/5/6 polish
+  39bf73b  Pure CSS sticky Screen 4->5 curtain + progressive Spice Flow
+  b122bf3  Hero-only navbar, Lenis smooth scroll, single-context 3D flow orbs
+  99d9c10  Borderless glowing 3D flow models, camera clipping fix, new 02/03/05
+           studio photos, mobile SVG alignment
+  5749d18  Replaced 01 Sourcing (sprout), 02 Cleaning (sieve), 05 Packing (pouch)
+  087aa88  Minimalist US B2B inquiry redesign + 06 Shipping 3D cargo vessel
+
+--------------------------------------------------------------------------------
+9. MAINTENANCE NOTES & GOTCHAS
+--------------------------------------------------------------------------------
+  - Do NOT re-run scripts/make_supply_studio_plates.py (would overwrite new
+    generated supply-02-grades.webp, supply-03-packs.webp, supply-05-label.webp).
+  - swiper remains in package.json but is unused (safe to remove anytime).
+  - public/images/kerala-basket.webp is unused after Screen 3 inset removal.
+  - Sandbox notes (Windows): set $env:ASTRO_TELEMETRY_DISABLED="1" for Astro
+    builds in restricted environments; run headless Edge checks outside sandbox.
+  - Keep wire-diagram/, dist/, .astro/, artifacts/, video/, and __pycache__/
+    untracked in git.
+
+================================================================================
+END OF DOCUMENTATION
+================================================================================
