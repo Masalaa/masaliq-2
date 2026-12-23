@@ -17,44 +17,131 @@ function createStageModel(
 
   switch (index) {
     case 0: {
-      // 01 Sourcing — sculpted 3D cardamom pod + twin botanical leaves
-      const podGeo = new THREE.CapsuleGeometry(0.2, 0.38, 10, 18);
-      const pod = new THREE.Mesh(podGeo, goldMat);
-      pod.rotation.z = -0.32;
-      pod.scale.set(1.0, 1.02, 0.78);
-      g.add(pod);
+      // 01 Sourcing — sculpted botanical harvest sprout: curved stem + 2 veined pointed leaves
+      const stemCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.02, -0.38, 0),
+        new THREE.Vector3(0.02, -0.1, 0.02),
+        new THREE.Vector3(-0.01, 0.16, 0),
+        new THREE.Vector3(0.04, 0.34, -0.02),
+      ]);
+      const stem = new THREE.Mesh(
+        new THREE.TubeGeometry(stemCurve, 20, 0.028, 10, false),
+        goldMat,
+      );
+      g.add(stem);
 
-      const leafGeo = new THREE.SphereGeometry(0.26, 18, 14);
-      const leafR = new THREE.Mesh(leafGeo, glowMat);
-      leafR.scale.set(0.54, 1.38, 0.16);
-      leafR.position.set(0.24, -0.02, -0.06);
-      leafR.rotation.z = -0.78;
+      const makeLeaf = (len: number, wid: number, mat: THREE.MeshStandardMaterial) => {
+        const s = new THREE.Shape();
+        s.moveTo(0, 0);
+        s.quadraticCurveTo(wid, len * 0.38, 0, len);
+        s.quadraticCurveTo(-wid, len * 0.38, 0, 0);
+        const leafGeo = new THREE.ExtrudeGeometry(s, {
+          depth: 0.024,
+          bevelEnabled: true,
+          bevelSegments: 3,
+          steps: 1,
+          bevelSize: 0.016,
+          bevelThickness: 0.018,
+          curveSegments: 16,
+        });
+        leafGeo.center();
+        const grp = new THREE.Group();
+        const blade = new THREE.Mesh(leafGeo, mat);
+        // Subtle raised center vein so light catches the leaf cleanly
+        const vein = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.008, 0.018, len * 0.84, 8),
+          glowMat,
+        );
+        vein.position.set(0, -len * 0.03, 0.024);
+        grp.add(blade, vein);
+        return grp;
+      };
 
-      const leafL = new THREE.Mesh(leafGeo, goldMat);
-      leafL.scale.set(0.42, 1.05, 0.14);
-      leafL.position.set(-0.22, -0.08, -0.05);
-      leafL.rotation.z = 0.7;
-      g.add(leafR, leafL);
+      const mainLeaf = makeLeaf(0.46, 0.19, glowMat);
+      mainLeaf.position.set(0.18, 0.14, 0.02);
+      mainLeaf.rotation.z = -0.68;
+      mainLeaf.rotation.y = 0.25;
+
+      const sideLeaf = makeLeaf(0.36, 0.15, goldMat);
+      sideLeaf.position.set(-0.16, -0.04, -0.01);
+      sideLeaf.rotation.z = 0.78;
+      sideLeaf.rotation.y = -0.22;
+
+      const bud = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 12), glowMat);
+      bud.position.set(0.04, 0.36, -0.02);
+      bud.scale.set(0.85, 1.3, 0.85);
+
+      const base = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 8, 20), goldMat);
+      base.rotation.x = Math.PI / 2;
+      base.position.set(-0.02, -0.37, 0);
+
+      g.add(mainLeaf, sideLeaf, bud, base);
       break;
     }
     case 1: {
-      // 02 Cleaning — polished trio of spice seeds inside a golden optical sorting ring
-      const seedGeo = new THREE.SphereGeometry(0.185, 20, 16);
-      const positions: [number, number, number, number][] = [
-        [-0.2, -0.1, 0.06, 1.02],
-        [0.2, -0.11, -0.04, 0.94],
-        [0.0, 0.19, 0.03, 1.08],
-      ];
-      for (const [x, y, z, s] of positions) {
-        const m = new THREE.Mesh(seedGeo, s > 1.04 ? glowMat : goldMat);
-        m.position.set(x, y, z);
-        m.scale.set(s, s * 1.14, s * 0.88);
-        g.add(m);
+      // 02 Cleaning — classic golden spice sieve/sifter pan with mesh screen & clean sparkles
+      const sieve = new THREE.Group();
+      sieve.rotation.x = 0.58;
+      sieve.rotation.z = -0.18;
+
+      const rimWall = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.33, 0.31, 0.12, 32, 1, true),
+        darkMat,
+      );
+      const topLip = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.032, 12, 36), goldMat);
+      topLip.rotation.x = Math.PI / 2;
+      topLip.position.y = 0.06;
+
+      const botLip = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.024, 10, 32), goldMat);
+      botLip.rotation.x = Math.PI / 2;
+      botLip.position.y = -0.06;
+
+      // Crisscross golden mesh wires inside the sifter screen
+      for (const offset of [-0.15, 0, 0.15]) {
+        const halfLen = Math.sqrt(Math.max(0.01, 0.3 * 0.3 - offset * offset)) * 2;
+        const w1 = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, halfLen, 6), glowMat);
+        w1.rotation.z = Math.PI / 2;
+        w1.position.set(0, -0.035, offset);
+
+        const w2 = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, halfLen, 6), glowMat);
+        w2.rotation.x = Math.PI / 2;
+        w2.position.set(offset, -0.035, 0);
+
+        sieve.add(w1, w2);
       }
-      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.024, 10, 36), glowMat);
-      halo.rotation.x = 0.55;
-      halo.rotation.y = -0.35;
-      g.add(halo);
+
+      // Ergonomic handle attached to rim
+      const handleCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.1, 10), goldMat);
+      handleCollar.rotation.z = Math.PI / 2;
+      handleCollar.position.set(0.36, 0.02, 0);
+
+      const handleGrip = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.2, 8, 12), darkMat);
+      handleGrip.rotation.z = Math.PI / 2;
+      handleGrip.position.set(0.5, 0.02, 0);
+
+      const handleCap = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), glowMat);
+      handleCap.position.set(0.62, 0.02, 0);
+
+      sieve.add(rimWall, topLip, botLip, handleCollar, handleGrip, handleCap);
+      sieve.position.set(-0.08, -0.04, 0);
+
+      // Cleanliness 4-point sparkle stars floating above the sifter
+      const makeSparkle = (scale: number) => {
+        const sp = new THREE.Group();
+        const v = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), glowMat);
+        v.scale.set(0.32, 1.35, 0.32);
+        const h = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), glowMat);
+        h.scale.set(1.35, 0.32, 0.32);
+        sp.add(v, h);
+        sp.scale.setScalar(scale);
+        return sp;
+      };
+      const sp1 = makeSparkle(1.0);
+      sp1.position.set(-0.14, 0.3, 0.12);
+      const sp2 = makeSparkle(0.66);
+      sp2.position.set(0.14, 0.24, 0.14);
+
+      g.add(sieve, sp1, sp2);
       break;
     }
     case 2: {
@@ -107,21 +194,67 @@ function createStageModel(
       break;
     }
     case 4: {
-      // 05 Packing — curved 3D stand-up spice pouch with satin-gold top seal & crest
-      const bodyGeo = new THREE.BoxGeometry(0.52, 0.68, 0.21, 5, 5, 2);
+      // 05 Packing — contoured sealed stand-up export pouch with crimped top seal & gold trim
+      const bodyGeo = new THREE.BoxGeometry(0.54, 0.7, 0.24, 14, 16, 4);
       const pos = bodyGeo.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
         const y = pos.getY(i);
-        const topPinch = Math.max(0.22, 1 - Math.max(0, (y - 0.11) / 0.24) * 0.72);
-        pos.setZ(i, pos.getZ(i) * topPinch);
+        const z = pos.getZ(i);
+        const nx = Math.abs(x) / 0.27; // 0 center .. 1 side seam
+        const ny = (y + 0.35) / 0.7;   // 0 base .. 1 top edge
+
+        // Pinch side seams smoothly and flatten the top heat-seal header strip
+        const edgeRound = Math.max(0.16, 1 - Math.pow(nx, 2.1) * 0.82);
+        let zScale = edgeRound;
+        let xScale = 1.0;
+
+        if (ny > 0.78) {
+          // Flat pinched top heat-seal lip
+          const tTop = Math.min(1, (ny - 0.78) / 0.14);
+          zScale = THREE.MathUtils.lerp(zScale * 0.62, 0.16, tTop);
+          xScale = 1.0 + tTop * 0.04;
+        } else if (ny < 0.24) {
+          // Slightly flared flat-bottom stand-up gusset
+          const tBot = 1 - ny / 0.24;
+          zScale = edgeRound * (0.9 + tBot * 0.28);
+          xScale = 1.0 + tBot * 0.06;
+        } else {
+          // Gentle filled pillow curve across pouch belly
+          const belly = Math.sin(((ny - 0.24) / 0.54) * Math.PI);
+          zScale = edgeRound * (0.78 + belly * 0.38);
+        }
+
+        pos.setX(i, x * xScale);
+        pos.setZ(i, z * zScale);
       }
       bodyGeo.computeVertexNormals();
       const pouch = new THREE.Mesh(bodyGeo, darkMat);
-      const band = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.09, 0.08), glowMat);
-      band.position.y = 0.25;
-      const label = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.2, 0.23), goldMat);
-      label.position.y = -0.04;
-      g.add(pouch, band, label);
+      g.add(pouch);
+
+      // Horizontal satin-gold heat-seal strip + vertical crimp ribs across header
+      const sealStrip = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.06, 0.056), glowMat);
+      sealStrip.position.y = 0.29;
+      g.add(sealStrip);
+
+      for (const rx of [-0.21, -0.105, 0, 0.105, 0.21]) {
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.1, 0.062), goldMat);
+        rib.position.set(rx, 0.28, 0);
+        g.add(rib);
+      }
+
+      // Gold trim border & subtle lotus diamond emblem on front (+z) and back (-z)
+      for (const dir of [1, -1]) {
+        const zFace = dir * 0.128;
+        const barTop = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.018, 0.012), goldMat);
+        barTop.position.set(0, 0.12, zFace * 0.92);
+        const barBot = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.018, 0.012), goldMat);
+        barBot.position.set(0, -0.2, zFace * 0.95);
+        const crest = new THREE.Mesh(new THREE.OctahedronGeometry(0.065, 0), glowMat);
+        crest.scale.set(0.85, 1.1, 0.35);
+        crest.position.set(0, -0.04, zFace);
+        g.add(barTop, barBot, crest);
+      }
       break;
     }
     case 5:
