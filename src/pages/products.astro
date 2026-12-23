@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ProductsCatalog } from '../components/ProductsCatalog';
+---
+
+<BaseLayout
+  title="Shop Signature Spices — MASALIQ"
+  description="Shop The 5-Spice Signature Tasting Box and individual small-batch Kerala spices with free US shipping on orders $45+."
+>
+  <ProductsCatalog client:load />
+</BaseLayout>

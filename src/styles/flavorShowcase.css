@@ -69,7 +69,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding-block: calc(var(--nav-height, 44px) + clamp(14px, 2.5vh, 30px)) clamp(18px, 3vh, 36px);
+  padding-block: calc(74px + clamp(8px, 1.8vh, 20px)) clamp(18px, 3vh, 36px);
   background-color: var(--obsidian);
   color: var(--ivory);
   font-family: var(--font-ui);

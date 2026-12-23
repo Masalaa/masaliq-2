@@ -10,13 +10,13 @@ const SMOOTH_LAMBDA = 11; // Time-based exponential damping rate (per second)
 const SEEK_EPSILON_SEC = 0.012; // Avoid redundant seeks inside the same ~half-frame
 
 interface ScrollHeroProps {
-  reducedMotion: boolean;
-  onNavVisibilityChange: (visible: boolean) => void;
-  onBelowHeroChange: (below: boolean) => void;
+  reducedMotion?: boolean;
+  onNavVisibilityChange?: (visible: boolean) => void;
+  onBelowHeroChange?: (below: boolean) => void;
 }
 
 export function ScrollHero({
-  reducedMotion,
+  reducedMotion = false,
   onNavVisibilityChange,
   onBelowHeroChange,
 }: ScrollHeroProps) {
@@ -27,10 +27,10 @@ export function ScrollHero({
   const navVisibleRef = useRef<boolean>(reducedMotion);
   const belowHeroRef = useRef<boolean>(false);
   const onNavRef = useRef(onNavVisibilityChange) as MutableRefObject<
-    (visible: boolean) => void
+    ((visible: boolean) => void) | undefined
   >;
   const onBelowRef = useRef(onBelowHeroChange) as MutableRefObject<
-    (below: boolean) => void
+    ((below: boolean) => void) | undefined
   >;
 
   onNavRef.current = onNavVisibilityChange;
@@ -40,7 +40,7 @@ export function ScrollHero({
     if (reducedMotion) {
       if (!navVisibleRef.current) {
         navVisibleRef.current = true;
-        onNavRef.current(true);
+        onNavRef.current?.(true);
       }
       return;
     }
@@ -73,11 +73,11 @@ export function ScrollHero({
       const shouldShowNav = progress >= NAV_REVEAL_PROGRESS || below;
       if (shouldShowNav !== navVisibleRef.current) {
         navVisibleRef.current = shouldShowNav;
-        onNavRef.current(shouldShowNav);
+        onNavRef.current?.(shouldShowNav);
       }
       if (below !== belowHeroRef.current) {
         belowHeroRef.current = below;
-        onBelowRef.current(below);
+        onBelowRef.current?.(below);
       }
       if (promptRef.current) {
         const promptOpacity =
