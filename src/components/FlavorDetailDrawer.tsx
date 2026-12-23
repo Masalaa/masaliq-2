@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { FlavorConfig } from '../content/flavorsData';
-import { addToCart } from '../lib/cartStore';
 
 interface FlavorDetailDrawerProps {
   flavor: FlavorConfig | null;
@@ -25,6 +25,12 @@ function RatingRow({ label, value }: { label: string; value: number }) {
 }
 
 export function FlavorDetailDrawer({ flavor, onClose }: FlavorDetailDrawerProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   useEffect(() => {
     if (!flavor) return;
     const onKey = (e: KeyboardEvent) => {
@@ -36,19 +42,24 @@ export function FlavorDetailDrawer({ flavor, onClose }: FlavorDetailDrawerProps)
 
   const isOpen = flavor !== null;
 
-  const handleAdd = () => {
+  const handleEnquire = () => {
     if (!flavor) return;
-    addToCart({
-      id: flavor.id,
-      name: flavor.name,
-      variant: flavor.weight,
-      price: flavor.price,
-      image: flavor.pouchImage,
-    });
+    const selectedName = flavor.name;
     onClose();
+    window.dispatchEvent(
+      new CustomEvent('masaliq:enquire-spice', { detail: selectedName }),
+    );
+    const enquireEl = document.getElementById('enquire');
+    if (enquireEl) {
+      window.setTimeout(() => {
+        enquireEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
   };
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div
       className={`drawer-root${isOpen ? ' is-open' : ''}`}
       aria-hidden={!isOpen}
@@ -59,7 +70,7 @@ export function FlavorDetailDrawer({ flavor, onClose }: FlavorDetailDrawerProps)
         className="drawer-panel detail-drawer"
         role="dialog"
         aria-modal="true"
-        aria-label={flavor ? `${flavor.name} details` : 'Spice details'}
+        aria-label={flavor ? `${flavor.name} specification profile` : 'Spice profile'}
         style={
           flavor
             ? ({ '--detail-glow': flavor.glowColor } as React.CSSProperties)
@@ -76,7 +87,7 @@ export function FlavorDetailDrawer({ flavor, onClose }: FlavorDetailDrawerProps)
               <button
                 type="button"
                 className="drawer-close"
-                aria-label="Close quick view"
+                aria-label="Close spice profile"
                 onClick={onClose}
               >
                 &times;
@@ -87,13 +98,6 @@ export function FlavorDetailDrawer({ flavor, onClose }: FlavorDetailDrawerProps)
               <div className="detail-drawer__visual">
                 <div className="detail-drawer__glow" aria-hidden="true" />
                 <img src={flavor.pouchImage} alt={`MASALIQ ${flavor.name} pouch`} />
-              </div>
-
-              <div className="detail-drawer__price-row">
-                <span className="detail-drawer__price">
-                  ${flavor.price.toFixed(2)}
-                </span>
-                <span className="detail-drawer__weight">{flavor.weight}</span>
               </div>
 
               <p className="detail-drawer__origin">Origin: {flavor.origin}</p>
@@ -121,14 +125,15 @@ export function FlavorDetailDrawer({ flavor, onClose }: FlavorDetailDrawerProps)
               <button
                 type="button"
                 className="btn-gold btn-gold--full"
-                onClick={handleAdd}
+                onClick={handleEnquire}
               >
-                Add to Bag &mdash; ${flavor.price.toFixed(2)}
+                Enquire About This Spice &rarr;
               </button>
             </footer>
           </>
         )}
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }

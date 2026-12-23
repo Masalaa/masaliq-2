@@ -1,11 +1,11 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import { Navbar } from '../components/Navbar';
-import { CartDrawer } from '../components/CartDrawer';
 import { MasalaFooter } from '../components/MasalaFooter';
 import '../styles/main.css';
 import '../styles/flavorShowcase.css';
 import '../styles/site.css';
+import '../styles/tradeScreens.css';
 
 interface Props {
   title?: string;
@@ -13,8 +13,8 @@ interface Props {
 }
 
 const {
-  title = 'MASALIQ — The Art of Indian Flavour',
-  description = 'MASALIQ brings small-batch Indian spice blends and single-origin whole spices from Kerala to kitchens across the United States.',
+  title = 'MASALIQ — Direct India-to-US Single-Origin Spice Supply',
+  description = 'MASALIQ partners directly with Kerala estates to supply single-origin whole and cold-ground Indian spices for US culinary brands, foodservice, and specialty importers.',
 } = Astro.props;
 ---
 
@@ -52,7 +52,5 @@ const {
     </main>
 
     <MasalaFooter client:load />
-
-    <CartDrawer client:load transition:persist="cart-drawer" />
   </body>
 </html>

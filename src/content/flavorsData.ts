@@ -46,8 +46,6 @@ export interface FlavorConfig {
   packBadge: string;
   tagline: string;
   category: 'single-origin' | 'signature-blend';
-  price: number;
-  weight: string;
   origin: string;
   story: string;
   notes: { heat: number; aroma: number; earthiness: number };
@@ -58,17 +56,6 @@ export interface FlavorConfig {
   ingredients: IngredientConfig[];
 }
 
-export const SIGNATURE_BOX = {
-  id: 'signature-5-spice-box',
-  name: 'The 5-Spice Signature Tasting Box',
-  oneTimePrice: 48,
-  subscribePrice: 40.8,
-  weight: '5 × 3.5 oz (17.5 oz total)',
-  image: '/spices/garam-masala/pouch.webp',
-  description:
-    'All five small-batch Kerala favourites — Garam Masala, Turmeric Powder, Chilli Powder, Coriander Powder, and Cardamom — nestled in a gift-ready matte obsidian tasting box.',
-} as const;
-
 export const FLAVORS: FlavorConfig[] = [
   {
     id: 'garam-masala',
@@ -78,8 +65,6 @@ export const FLAVORS: FlavorConfig[] = [
     packBadge: 'Authentic Blend',
     tagline: 'Warm, Woody & Aromatic',
     category: 'signature-blend',
-    price: 12,
-    weight: '3.5 oz / 100g',
     origin: 'Idukki & Wayanad, Kerala',
     story:
       'A classic six-spice house blend slow-toasted in small batches to lock in essential oils of Ceylon cinnamon, green cardamom, star anise, clove, black peppercorn, and whole nutmeg.',
@@ -183,8 +168,6 @@ export const FLAVORS: FlavorConfig[] = [
     packBadge: 'Pure & Natural',
     tagline: 'Earthy & Sun-Cured',
     category: 'single-origin',
-    price: 10,
-    weight: '3.5 oz / 100g',
     origin: 'Alleppey, Kerala',
     story:
       'Deep amber Alleppey turmeric roots boiled gently, sun-cured on bamboo mats, and cold-milled into a velvety golden powder celebrated for its warm aroma and natural richness.',
@@ -260,8 +243,6 @@ export const FLAVORS: FlavorConfig[] = [
     packBadge: 'Rich & Spicy',
     tagline: 'Bold, Vibrant Heat',
     category: 'single-origin',
-    price: 11,
-    weight: '3.5 oz / 100g',
     origin: 'Malabar Coast & Kashmir Select',
     story:
       'Sun-dried whole red chillies paired with aromatic Kashmiri pods for radiant crimson colour, bright fruit notes, and a lingering, balanced heat that never overwhelms a dish.',
@@ -337,8 +318,6 @@ export const FLAVORS: FlavorConfig[] = [
     packBadge: 'Aromatic & Fresh',
     tagline: 'Bright & Citrusy',
     category: 'single-origin',
-    price: 9.5,
-    weight: '3.5 oz / 100g',
     origin: 'Southern India Small-Batch Harvest',
     story:
       'Plump, light-roasted coriander seeds stone-ground immediately before sealing, revealing crisp citrus peel, floral cilantro notes, and a warm nutty finish.',
@@ -414,8 +393,6 @@ export const FLAVORS: FlavorConfig[] = [
     packBadge: 'Premium Quality',
     tagline: 'Sweet & Floral',
     category: 'single-origin',
-    price: 14,
-    weight: '2.5 oz / 70g',
     origin: 'Idukki Hills, Kerala',
     story:
       'Hand-picked emerald pods from Kerala’s misty high ranges — bursting with eucalyptus brightness, honeyed warmth, and fragrant black seeds prized in both chai and savoury curries.',

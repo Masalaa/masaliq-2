@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import * as THREE from 'three';
 
 import { FLAVORS, type FlavorConfig } from '../content/flavorsData';
+import { FlavorDetailDrawer } from './FlavorDetailDrawer';
 import { IngredientMedia } from './SpiceArtwork';
 import '../styles/flavorShowcase.css';
 
@@ -92,6 +93,7 @@ export function FlavorShowcase() {
   const [activeFlavorIdx, setActiveFlavorIdx] = useState(0);
   const [isExploded, setIsExploded] = useState(false);
   const [inView, setInView] = useState(false);
+  const [drawerFlavor, setDrawerFlavor] = useState<FlavorConfig | null>(null);
 
   const activeFlavor = FLAVORS[activeFlavorIdx];
 
@@ -913,8 +915,23 @@ export function FlavorShowcase() {
               })}
             </div>
           )}
+
+          <div className="flavor-showcase__profile-row">
+            <button
+              type="button"
+              className="flavor-showcase__profile-btn"
+              onClick={() => setDrawerFlavor(activeFlavor)}
+            >
+              View Botanical Profile &rarr;
+            </button>
+          </div>
         </div>
       </div>
+
+      <FlavorDetailDrawer
+        flavor={drawerFlavor}
+        onClose={() => setDrawerFlavor(null)}
+      />
     </section>
   );
 }

@@ -1,18 +1,12 @@
 import { useEffect, useId, useState } from 'react';
-import { setCartOpen, useCart } from '../lib/cartStore';
 
 const NAV_LINKS = [
-  { label: 'Home', href: '/' },
-  { label: 'Products', href: '/products' },
-  { label: 'About', href: '/about' },
-  { label: 'Contact', href: '/contact' },
+  { id: 'home', label: 'Home', href: '#home' },
+  { id: 'products', label: 'Spices', href: '#products' },
+  { id: 'supply', label: 'Supply', href: '#supply' },
+  { id: 'process', label: 'Process', href: '#process' },
+  { id: 'enquire', label: 'Enquire', href: '#enquire' },
 ] as const;
-
-function normalizePath(path: string): string {
-  const clean = path.split('#')[0].split('?')[0];
-  if (!clean || clean === '/') return '/';
-  return clean.endsWith('/') ? clean.slice(0, -1) : clean;
-}
 
 function LotusMark() {
   const gradId = useId();
@@ -39,44 +33,45 @@ function LotusMark() {
   );
 }
 
-function BagIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M6 8h12l1.2 12.2a1.6 1.6 0 0 1-1.6 1.8H6.4a1.6 1.6 0 0 1-1.6-1.8L6 8Z" />
-      <path d="M9 8V6a3 3 0 0 1 6 0v2" />
-    </svg>
-  );
+function smoothJump(href: string, onDone?: () => void) {
+  const id = href.replace('#', '');
+  const target = document.getElementById(id);
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    onDone?.();
+    return true;
+  }
+  return false;
 }
 
 export function Navbar() {
-  const [currentPath, setCurrentPath] = useState<string>('/');
+  const [activeId, setActiveId] = useState<string>('home');
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
-  const { itemCount } = useCart();
 
   useEffect(() => {
-    const syncPath = () => {
-      setCurrentPath(normalizePath(window.location.pathname));
-      setMobileOpen(false);
+    const ids = ['home', 'products', 'kerala-to-us', 'supply', 'process', 'enquire'];
+    const mapSection = (id: string) => (id === 'kerala-to-us' ? 'products' : id);
+
+    const onScroll = () => {
+      const probe = window.scrollY + window.innerHeight * 0.36;
+      let current = 'home';
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        if (probe >= top) {
+          current = mapSection(id);
+        }
+      }
+      setActiveId(current);
     };
 
-    syncPath();
-    document.addEventListener('astro:page-load', syncPath);
-    document.addEventListener('astro:after-swap', syncPath);
-    window.addEventListener('popstate', syncPath);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('astro:page-load', onScroll);
     return () => {
-      document.removeEventListener('astro:page-load', syncPath);
-      document.removeEventListener('astro:after-swap', syncPath);
-      window.removeEventListener('popstate', syncPath);
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('astro:page-load', onScroll);
     };
   }, []);
 
@@ -89,12 +84,28 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', onKey);
   }, [mobileOpen]);
 
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+    id?: string,
+  ) => {
+    if (smoothJump(href, () => setMobileOpen(false))) {
+      e.preventDefault();
+      if (id) setActiveId(id);
+    }
+  };
+
   return (
     <>
       <header className="nav-islands" aria-label="Primary navigation">
         {/* Desktop Split Floating Glass Islands */}
         <div className="nav-islands__desktop">
-          <a href="/" className="nav-island nav-island--brand" aria-label="MASALIQ home">
+          <a
+            href="#home"
+            className="nav-island nav-island--brand"
+            aria-label="MASALIQ home"
+            onClick={(e) => handleNavClick(e, '#home', 'home')}
+          >
             <LotusMark />
             <span className="nav-island__wordmark">MASALIQ</span>
           </a>
@@ -103,13 +114,14 @@ export function Navbar() {
             <nav aria-label="Main">
               <ul className="nav-island__list">
                 {NAV_LINKS.map((link) => {
-                  const isActive = currentPath === link.href;
+                  const isActive = activeId === link.id;
                   return (
-                    <li key={link.href}>
+                    <li key={link.id}>
                       <a
                         href={link.href}
                         className={`nav-island__link${isActive ? ' is-active' : ''}`}
                         aria-current={isActive ? 'page' : undefined}
+                        onClick={(e) => handleNavClick(e, link.href, link.id)}
                       >
                         {link.label}
                       </a>
@@ -121,42 +133,29 @@ export function Navbar() {
 
             <span className="nav-island__divider" aria-hidden="true" />
 
-            <button
-              type="button"
-              className="nav-island__cart"
-              aria-label={`Open shopping bag (${itemCount} items)`}
-              onClick={() => setCartOpen(true)}
+            <a
+              href="#enquire"
+              className="nav-island__cta"
+              onClick={(e) => handleNavClick(e, '#enquire', 'enquire')}
             >
-              <BagIcon />
-              <span className="nav-island__badge" data-testid="cart-badge">
-                {itemCount}
-              </span>
-            </button>
-
-            <a href="/products#signature-box" className="nav-island__cta">
-              Shop Box
+              Enquire to Order
             </a>
           </div>
         </div>
 
         {/* Mobile Compact Floating Glass Bar (< 768px) */}
         <div className="nav-islands__mobile">
-          <a href="/" className="nav-mobile__brand" aria-label="MASALIQ home">
+          <a
+            href="#home"
+            className="nav-mobile__brand"
+            aria-label="MASALIQ home"
+            onClick={(e) => handleNavClick(e, '#home', 'home')}
+          >
             <LotusMark />
             <span className="nav-island__wordmark">MASALIQ</span>
           </a>
 
           <div className="nav-mobile__actions">
-            <button
-              type="button"
-              className="nav-island__cart"
-              aria-label={`Open shopping bag (${itemCount} items)`}
-              onClick={() => setCartOpen(true)}
-            >
-              <BagIcon />
-              <span className="nav-island__badge">{itemCount}</span>
-            </button>
-
             <button
               type="button"
               className={`nav-mobile__toggle${mobileOpen ? ' is-open' : ''}`}
@@ -179,28 +178,28 @@ export function Navbar() {
       >
         <nav className="mobile-drawer__nav" aria-label="Mobile menu">
           {NAV_LINKS.map((link) => {
-            const isActive = currentPath === link.href;
+            const isActive = activeId === link.id;
             return (
               <a
-                key={link.href}
+                key={link.id}
                 href={link.href}
                 className={`mobile-drawer__link${isActive ? ' is-active' : ''}`}
-                onClick={() => setMobileOpen(false)}
+                onClick={(e) => handleNavClick(e, link.href, link.id)}
               >
                 {link.label}
               </a>
             );
           })}
           <a
-            href="/products#signature-box"
+            href="#enquire"
             className="mobile-drawer__cta"
-            onClick={() => setMobileOpen(false)}
+            onClick={(e) => handleNavClick(e, '#enquire', 'enquire')}
           >
-            Shop 5-Spice Signature Box
+            Enquire to Order
           </a>
         </nav>
         <p className="mobile-drawer__note">
-          Small-batch roasted in Kerala &bull; Ships across the US
+          Single-origin Kerala spices &bull; Direct India-to-US supply
         </p>
       </div>
     </>

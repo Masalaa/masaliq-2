@@ -27,7 +27,7 @@ const PERCHED_SPICES: PerchItem[] = [
     size: 'clamp(56px, 8.2vw, 122px)',
     rotate: -14,
     floatDelay: '0s',
-    href: '/products',
+    href: '#products',
   },
   {
     id: 'turmeric',
@@ -40,7 +40,7 @@ const PERCHED_SPICES: PerchItem[] = [
     size: 'clamp(52px, 7.6vw, 112px)',
     rotate: 8,
     floatDelay: '0.6s',
-    href: '/products',
+    href: '#products',
   },
   {
     id: 'star-anise',
@@ -53,7 +53,7 @@ const PERCHED_SPICES: PerchItem[] = [
     size: 'clamp(48px, 6.8vw, 102px)',
     rotate: 16,
     floatDelay: '1.1s',
-    href: '/products',
+    href: '#products',
   },
   {
     id: 'chilli',
@@ -66,7 +66,7 @@ const PERCHED_SPICES: PerchItem[] = [
     size: 'clamp(54px, 7.8vw, 116px)',
     rotate: -10,
     floatDelay: '0.4s',
-    href: '/products',
+    href: '#products',
   },
   {
     id: 'coriander',
@@ -79,7 +79,7 @@ const PERCHED_SPICES: PerchItem[] = [
     size: 'clamp(46px, 6.6vw, 98px)',
     rotate: 12,
     floatDelay: '1.5s',
-    href: '/products',
+    href: '#products',
   },
   {
     id: 'cardamom',
@@ -92,7 +92,7 @@ const PERCHED_SPICES: PerchItem[] = [
     size: 'clamp(50px, 7.2vw, 106px)',
     rotate: -8,
     floatDelay: '0.9s',
-    href: '/products',
+    href: '#products',
   },
 ];
 
@@ -221,19 +221,19 @@ export function MasalaFooter() {
         {/* Top Row: Tagline + Pill CTAs | Navigation Columns */}
         <div className="mf-top">
           <div className="mf-brand-col mf-reveal" style={{ '--d': '0ms' } as React.CSSProperties}>
-            <a href="/" className="mf-brand-lockup" aria-label="MASALIQ home">
+            <a href="#home" className="mf-brand-lockup" aria-label="MASALIQ home">
               <MiniLotus />
               <span>MASALIQ</span>
             </a>
             <p className="mf-tagline">
-              From the spice gardens of Kerala&hellip; to your kitchen. Small-batch whole spices and blends crafted for everyday cooking and gourmet tables.
+              Single-origin Indian spices sourced directly from Kerala estates and tailored for US culinary brands, foodservice, and specialty importers.
             </p>
             <div className="mf-ctas">
-              <a href="/products#signature-box" className="btn-gold mf-cta-btn">
-                Shop 5-Spice Box
+              <a href="#enquire" className="btn-gold mf-cta-btn">
+                Enquire to Order &rarr;
               </a>
-              <a href="/contact" className="btn-outline-gold mf-cta-btn">
-                Wholesale &amp; Contact
+              <a href="#supply" className="btn-outline-gold mf-cta-btn">
+                Supply Specifications
               </a>
             </div>
           </div>
@@ -241,27 +241,28 @@ export function MasalaFooter() {
           <div className="mf-cols mf-reveal" style={{ '--d': '120ms' } as React.CSSProperties}>
             <div className="mf-col">
               <p className="mf-col__title">Explore</p>
-              <a href="/">Home</a>
-              <a href="/products">Products</a>
-              <a href="/about">About</a>
-              <a href="/contact">Contact</a>
+              <a href="#home">Home</a>
+              <a href="#products">Spices</a>
+              <a href="#kerala-to-us">Kerala Source</a>
+              <a href="#supply">Supply</a>
+              <a href="#process">Process</a>
             </div>
 
             <div className="mf-col">
-              <p className="mf-col__title">Signature Pantry</p>
-              <a href="/products#signature-box">5-Spice Tasting Box</a>
-              <a href="/products">Garam Masala</a>
-              <a href="/products">Turmeric Powder</a>
-              <a href="/products">Chilli &amp; Coriander</a>
-              <a href="/products">Green Cardamom</a>
+              <p className="mf-col__title">Signature Spices</p>
+              <a href="#products">Garam Masala</a>
+              <a href="#products">Turmeric Powder</a>
+              <a href="#products">Chilli Powder</a>
+              <a href="#products">Coriander Powder</a>
+              <a href="#products">Green Cardamom</a>
             </div>
 
             <div className="mf-col">
-              <p className="mf-col__title">Connect</p>
-              <a href="mailto:hello@masaliqspices.com">hello@masaliqspices.com</a>
-              <span>+1 (555) 234-8910</span>
+              <p className="mf-col__title">Export Desk</p>
+              <a href="mailto:export@masaliqspices.com">export@masaliqspices.com</a>
+              <span>Kerala &rarr; US Direct Supply</span>
               <span>Mon&ndash;Fri, 9 AM &ndash; 6 PM EST</span>
-              <span className="mf-col__highlight">Free US Shipping $45+</span>
+              <span className="mf-col__highlight">24-Hour Quote Response</span>
             </div>
           </div>
         </div>

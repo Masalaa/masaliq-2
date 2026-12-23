@@ -1,0 +1,932 @@
+/* ───────────────────────────────────────────────────────────────
+   MASALIQ — B2B India-to-US Trade Screens (3, 4, 5, 6)
+   Palette: Obsidian #0F1311 · Warm Cream #F6F3EC · Satin Gold #D4AF37
+            Warm Ivory #F5F2EB · Deep Ink #171A18
+   ─────────────────────────────────────────────────────────────── */
+
+.trade-container {
+  inline-size: min(1240px, 100%);
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4.2vw, 44px);
+}
+
+.trade-eyebrow {
+  margin: 0 0 12px;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #d4af37;
+}
+
+.trade-eyebrow--dark {
+  color: #8f6b1e;
+}
+
+.trade-heading {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4.4vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: 0.01em;
+  color: #f5f2eb;
+}
+
+.trade-heading--dark {
+  color: #171a18;
+}
+
+.btn-obsidian {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 46px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 1px solid #171a18;
+  background: #0f1311;
+  color: #f5f2eb;
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.22s ease, background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+.btn-obsidian:hover {
+  transform: translate3d(0, -2px, 0);
+  background: #d4af37;
+  border-color: #d4af37;
+  color: #0f1311;
+}
+
+/* Subtle trade profile trigger under Screen 2 FlavorShowcase pills */
+.flavor-showcase__profile-row {
+  display: flex;
+  justify-content: center;
+  margin-block-start: 12px;
+}
+
+.flavor-showcase__profile-btn {
+  padding: 6px 16px;
+  border: 0;
+  border-block-end: 1px solid rgba(212, 175, 55, 0.35);
+  background: transparent;
+  color: rgba(245, 242, 235, 0.78);
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.flavor-showcase__profile-btn:hover {
+  color: #f0d792;
+  border-color: #d4af37;
+}
+
+/* Ensure lower-pages keeps ScrollTrigger pinning intact (no overflow: hidden) */
+.lower-pages {
+  position: relative;
+  z-index: 20;
+  background-color: #f6f3ec;
+}
+
+/* ─── SCREEN 3: Kerala to the US (Warm Cream Multi-Layer Parallax) ─── */
+.kerala-section {
+  position: relative;
+  padding-block: clamp(86px, 11vw, 148px);
+  background-color: #f6f3ec;
+  color: #171a18;
+  overflow-x: clip;
+  scroll-margin-top: 0;
+}
+
+.kerala-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 88px);
+  align-items: center;
+}
+
+.kerala-visuals {
+  position: relative;
+  padding-inline-end: clamp(18px, 4vw, 48px);
+  padding-block-end: clamp(28px, 5vw, 60px);
+}
+
+.kerala-estate-frame {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #1a211c;
+  box-shadow: 0 28px 64px rgba(15, 19, 17, 0.18);
+}
+
+.kerala-estate-img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transform: scale(1.18);
+  will-change: transform;
+}
+
+.kerala-basket-card {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 0;
+  inline-size: clamp(150px, 21vw, 248px);
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 6px solid #f6f3ec;
+  background: #231912;
+  box-shadow: 0 22px 48px rgba(15, 19, 17, 0.28);
+  will-change: transform;
+}
+
+.kerala-basket-card img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.kerala-copy {
+  will-change: transform;
+}
+
+.kerala-intro {
+  margin: 0 0 28px;
+  max-inline-size: 52ch;
+  font-size: 1.02rem;
+  line-height: 1.72;
+  color: rgba(23, 26, 24, 0.78);
+}
+
+.origin-list {
+  margin: 0 0 34px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  border-block-start: 1px solid rgba(166, 124, 35, 0.3);
+}
+
+.origin-row {
+  padding-block: 14px;
+  border-block-end: 1px solid rgba(166, 124, 35, 0.24);
+}
+
+.origin-row dt {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: #171a18;
+  line-height: 1.2;
+}
+
+.origin-row dd {
+  margin: 3px 0 0;
+  font-size: 0.84rem;
+  color: rgba(23, 26, 24, 0.7);
+}
+
+/* ─── SCREEN 4: Tailored Supply Specifications (Obsidian Scroll-Pinned Showcase) ─── */
+.supply-section {
+  --supply-glow: #c98a2e;
+  position: relative;
+  min-block-size: 100vh;
+  display: flex;
+  align-items: center;
+  padding-block: clamp(82px, 9vw, 110px) clamp(52px, 6vw, 72px);
+  background-color: #0f1311;
+  color: #f5f2eb;
+  overflow: hidden;
+}
+
+.supply-inner {
+  inline-size: 100%;
+}
+
+.supply-header {
+  margin-block-end: clamp(26px, 4vw, 44px);
+}
+
+.supply-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+
+.supply-rail-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.supply-rail {
+  position: relative;
+  inline-size: 100%;
+  padding-inline-start: 28px;
+}
+
+.supply-rail__track {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: 6px;
+  inline-size: 2px;
+  background: rgba(212, 175, 55, 0.22);
+  border-radius: 999px;
+}
+
+.supply-rail__progress {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: linear-gradient(180deg, #f3dc9e, #d4af37);
+  border-radius: 999px;
+  transform-origin: top center;
+  transform: scaleY(0.18);
+  box-shadow:
+    0 0 12px rgba(212, 175, 55, 0.72),
+    0 0 26px rgba(212, 175, 55, 0.35);
+}
+
+.supply-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+}
+
+.supply-item {
+  opacity: 0.35;
+  transition: opacity 0.35s ease;
+}
+
+.supply-item.is-active {
+  opacity: 1;
+}
+
+.supply-item__btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f5f2eb;
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.supply-item__num {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: #d4af37;
+  min-inline-size: 28px;
+}
+
+.supply-item__label {
+  font-size: 0.94rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: inherit;
+}
+
+.supply-item.is-active .supply-item__label {
+  color: #f5f2eb;
+  text-shadow: 0 0 20px rgba(212, 175, 55, 0.28);
+}
+
+.supply-item__desc-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.supply-item.is-active .supply-item__desc-wrap {
+  grid-template-rows: 1fr;
+}
+
+.supply-item__desc {
+  overflow: hidden;
+  margin: 0;
+  padding-inline-start: 42px;
+  padding-block-start: 0;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: rgba(245, 242, 235, 0.78);
+  transition: padding-block-start 0.35s ease;
+}
+
+.supply-item.is-active .supply-item__desc {
+  padding-block-start: 8px;
+}
+
+.supply-spec-link {
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e8cb7b;
+  text-decoration: none;
+  border-block-end: 1px solid rgba(212, 175, 55, 0.4);
+  padding-block-end: 4px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.supply-spec-link:hover {
+  color: #f5f2eb;
+  border-color: #f5f2eb;
+}
+
+/* Borderless floating macro spice visual seamlessly faded into #0F1311 */
+.supply-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: 1 / 1;
+  max-inline-size: 560px;
+  margin-inline: auto;
+}
+
+.supply-visual__glow {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 52%,
+    color-mix(in srgb, var(--supply-glow) 34%, transparent) 0%,
+    color-mix(in srgb, var(--supply-glow) 10%, transparent) 42%,
+    transparent 70%
+  );
+  transition: background 0.65s ease;
+  pointer-events: none;
+}
+
+.supply-visual__mask {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  /* Smooth radial feather completely erases image box edges into #0F1311 */
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 44%, rgba(0, 0, 0, 0.72) 64%, transparent 82%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 44%, rgba(0, 0, 0, 0.72) 64%, transparent 82%);
+}
+
+.supply-visual__mask img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  transform: scale(0.96) rotate(-2deg);
+  will-change: transform;
+}
+
+/* ─── SCREEN 5: The Spice Flow (Warm Cream S-Curve + Glowing Obsidian Orbs) ─── */
+.flow-section {
+  position: relative;
+  padding-block: clamp(88px, 11vw, 148px);
+  background-color: #f6f3ec;
+  color: #171a18;
+  overflow-x: clip;
+}
+
+.flow-header {
+  text-align: center;
+  margin-block-end: clamp(52px, 7vw, 88px);
+}
+
+.flow-chain {
+  position: relative;
+  max-inline-size: 1040px;
+  margin-inline: auto;
+  padding-block: 16px;
+}
+
+.flow-curve-svg {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  inline-size: 200px;
+  block-size: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.flow-curve-guide {
+  fill: none;
+  stroke: rgba(212, 175, 55, 0.24);
+  stroke-width: 2;
+  stroke-dasharray: 5 7;
+}
+
+.flow-curve-gold {
+  fill: none;
+  stroke: #d4af37;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.45));
+}
+
+.flow-steps {
+  position: relative;
+  z-index: 2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(52px, 6.8vw, 92px);
+}
+
+.flow-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.flow-step.is-left .flow-step__card {
+  grid-column: 1;
+  text-align: right;
+  padding-inline-end: 16px;
+}
+
+.flow-step.is-right .flow-step__card {
+  grid-column: 3;
+  text-align: left;
+  padding-inline-start: 16px;
+}
+
+.flow-step__num {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #a67c23;
+  margin-block-end: 2px;
+}
+
+.flow-step__title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.6vw, 2.2rem);
+  font-weight: 600;
+  color: #171a18;
+  line-height: 1.1;
+}
+
+.flow-step__desc {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: rgba(23, 26, 24, 0.72);
+}
+
+/* Compact Glowing Obsidian Glass Orb (56px desktop, 44px mobile) */
+.flow-orb {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  position: relative;
+  inline-size: 56px;
+  block-size: 56px;
+  display: grid;
+  place-items: center;
+}
+
+.flow-orb__aura {
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.56) 0%,
+    rgba(212, 175, 55, 0.2) 45%,
+    transparent 74%
+  );
+  opacity: 0;
+  transform: scale(0.65);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.flow-step.is-lit .flow-orb__aura {
+  opacity: 1;
+  transform: scale(1.15);
+  animation: orb-pulse 3.4s ease-in-out infinite;
+}
+
+@keyframes orb-pulse {
+  0%, 100% { opacity: 0.78; transform: scale(1.06); }
+  50% { opacity: 1; transform: scale(1.24); }
+}
+
+.flow-orb__sparks {
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.flow-step.is-lit .flow-orb__sparks {
+  opacity: 1;
+  animation: orb-orbit 7.5s linear infinite;
+}
+
+.flow-orb__sparks i {
+  position: absolute;
+  inline-size: 3.5px;
+  block-size: 3.5px;
+  border-radius: 50%;
+  background: #f5df9d;
+  box-shadow: 0 0 8px #d4af37;
+}
+
+.flow-orb__sparks i:nth-child(1) { top: 4%; left: 50%; }
+.flow-orb__sparks i:nth-child(2) { top: 50%; right: 2%; inline-size: 2.5px; block-size: 2.5px; }
+.flow-orb__sparks i:nth-child(3) { bottom: 6%; left: 42%; }
+.flow-orb__sparks i:nth-child(4) { top: 34%; left: 4%; inline-size: 2.5px; block-size: 2.5px; }
+
+@keyframes orb-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.flow-orb__core {
+  position: relative;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #242b26 0%, #121614 68%);
+  border: 1.5px solid rgba(212, 175, 55, 0.55);
+  color: #edd28c;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    inset 0 1px 0 rgba(245, 242, 235, 0.14),
+    0 10px 24px rgba(15, 19, 17, 0.25);
+  transition: border-color 0.45s ease, box-shadow 0.45s ease;
+}
+
+.flow-step.is-lit .flow-orb__core {
+  border-color: #ecd28e;
+  box-shadow:
+    inset 0 1px 0 rgba(245, 242, 235, 0.22),
+    0 0 22px rgba(212, 175, 55, 0.52),
+    0 10px 26px rgba(15, 19, 17, 0.28);
+}
+
+.flow-orb__core svg {
+  inline-size: 23px;
+  block-size: 23px;
+}
+
+/* ─── SCREEN 6: Minimalist Private Trade Enquiry & Order Workflow ─── */
+.enquire-section {
+  position: relative;
+  padding-block: clamp(84px, 10vw, 132px);
+  background:
+    radial-gradient(ellipse 56% 42% at 50% 62%, rgba(212, 175, 55, 0.08), transparent 72%),
+    #0f1311;
+  color: #f5f2eb;
+}
+
+.trade-workflow {
+  list-style: none;
+  margin: 0 0 clamp(60px, 8vw, 96px);
+  padding: 28px 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-block: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+.trade-workflow__step {
+  padding: 12px clamp(16px, 3vw, 34px);
+}
+
+.trade-workflow__step + .trade-workflow__step {
+  border-inline-start: 1px solid rgba(212, 175, 55, 0.18);
+}
+
+.trade-workflow__num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: #d4af37;
+  margin-block-end: 6px;
+}
+
+.trade-workflow__title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 600;
+  color: #f5f2eb;
+}
+
+.trade-workflow__desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.62;
+  color: rgba(245, 242, 235, 0.7);
+}
+
+.enquire-wrap {
+  max-inline-size: 760px;
+  margin-inline: auto;
+}
+
+.enquire-header {
+  text-align: center;
+  margin-block-end: 36px;
+}
+
+.enquire-form {
+  display: grid;
+  gap: 28px;
+}
+
+.enquire-group-label {
+  margin: 0 0 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(212, 175, 55, 0.85);
+}
+
+.enquire-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.enquire-pill {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: transparent;
+  color: rgba(245, 242, 235, 0.78);
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.enquire-pill:hover {
+  border-color: #d4af37;
+  color: #f5f2eb;
+}
+
+.enquire-pill.is-active {
+  border-color: #d4af37;
+  background: rgba(212, 175, 55, 0.18);
+  color: #f5f2eb;
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.18);
+}
+
+.enquire-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 32px;
+}
+
+.u-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.u-field--full {
+  grid-column: 1 / -1;
+}
+
+.u-field label {
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 235, 0.68);
+}
+
+.u-field input,
+.u-field textarea {
+  inline-size: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-block-end: 1px solid rgba(212, 175, 55, 0.34);
+  border-radius: 0;
+  background: transparent;
+  color: #f5f2eb;
+  font-family: var(--font-ui);
+  font-size: 0.96rem;
+  transition: border-color 0.22s ease;
+}
+
+.u-field input::placeholder,
+.u-field textarea::placeholder {
+  color: rgba(245, 242, 235, 0.34);
+}
+
+.u-field input:focus,
+.u-field textarea:focus {
+  outline: none;
+  border-block-end-color: #ecd28e;
+}
+
+.u-field textarea {
+  resize: vertical;
+}
+
+.enquire-error {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #f1a096;
+}
+
+.enquire-submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block-start: 6px;
+}
+
+.enquire-fallback {
+  margin: 0;
+  font-size: 0.84rem;
+  color: rgba(245, 242, 235, 0.64);
+}
+
+.enquire-fallback a {
+  color: #e8cb7b;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Confirmation Summary */
+.enquire-confirm {
+  padding: clamp(28px, 4vw, 44px);
+  border-block: 1px solid rgba(212, 175, 55, 0.38);
+  background: rgba(212, 175, 55, 0.05);
+  text-align: center;
+}
+
+.enquire-confirm__eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #d4af37;
+}
+
+.enquire-confirm__title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+  color: #f5f2eb;
+}
+
+.enquire-confirm__body {
+  margin: 0 auto 28px;
+  max-inline-size: 54ch;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: rgba(245, 242, 235, 0.8);
+}
+
+.enquire-confirm__grid {
+  margin: 0 0 30px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 28px;
+  text-align: left;
+  padding-block: 20px;
+  border-block: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.enquire-confirm__grid dt {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #d4af37;
+  margin-block-end: 4px;
+}
+
+.enquire-confirm__grid dd {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #f5f2eb;
+}
+
+.enquire-confirm__grid a {
+  color: #ecd28e;
+}
+
+/* ─── Responsive Breakpoints (< 900px) ─── */
+@media (max-width: 899px) {
+  .kerala-grid,
+  .supply-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .supply-visual {
+    order: -1;
+    max-inline-size: 380px;
+  }
+
+  .supply-section {
+    min-block-size: auto;
+  }
+
+  .flow-curve-svg {
+    inset-inline-start: 22px;
+    inline-size: 44px;
+    transform: none;
+  }
+
+  .flow-step {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .flow-orb {
+    grid-column: 1;
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .flow-orb__core {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .flow-orb__core svg {
+    inline-size: 19px;
+    block-size: 19px;
+  }
+
+  .flow-step.is-left .flow-step__card,
+  .flow-step.is-right .flow-step__card {
+    grid-column: 2;
+    text-align: left;
+    padding-inline: 0;
+  }
+
+  .trade-workflow {
+    grid-template-columns: 1fr;
+  }
+
+  .trade-workflow__step + .trade-workflow__step {
+    border-inline-start: 0;
+    border-block-start: 1px solid rgba(212, 175, 55, 0.18);
+  }
+}
+
+@media (max-width: 600px) {
+  .origin-list,
+  .enquire-fields,
+  .enquire-confirm__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kerala-basket-card {
+    inline-size: 148px;
+    border-width: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-orb__aura,
+  .flow-orb__sparks {
+    animation: none !important;
+  }
+
+  .flow-step.is-lit .flow-orb__aura {
+    opacity: 0.7;
+  }
+}

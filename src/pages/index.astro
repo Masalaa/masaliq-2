@@ -2,87 +2,23 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { ScrollHero } from '../components/ScrollHero';
 import { FlavorShowcase } from '../components/FlavorShowcase';
-import { FLAVORS, SIGNATURE_BOX } from '../content/flavorsData';
+import { KeralaToUsSection } from '../components/KeralaToUsSection';
+import { SupplySpecsSection } from '../components/SupplySpecsSection';
+import { SpiceFlowSection } from '../components/SpiceFlowSection';
+import { TradeEnquirySection } from '../components/TradeEnquirySection';
 ---
 
 <BaseLayout
-  title="MASALIQ — The Art of Indian Flavour"
-  description="MASALIQ brings small-batch Indian spice blends and single-origin whole spices from Kerala to kitchens across the United States."
+  title="MASALIQ — Direct India-to-US Single-Origin Spice Supply"
+  description="MASALIQ partners directly with high-altitude Kerala estates to supply freshly harvested, cold-ground Indian spices tailored for US culinary brands, foodservice, and specialty importers."
 >
   <ScrollHero client:load />
   <FlavorShowcase client:visible />
 
   <div class="lower-pages">
-    <!-- Warm Ivory Kerala Heritage Preview Strip -->
-    <section class="ivory-band heritage-preview">
-      <div class="page-container heritage-preview__grid">
-        <div>
-          <p class="page-eyebrow page-eyebrow--dark">Kerala Heritage</p>
-          <h2 class="section-title-serif section-title-serif--dark">
-            Single-Origin Spice Gardens, Crafted for Modern US Kitchens
-          </h2>
-          <p class="heritage-preview__copy">
-            From misty cardamom ridges in Idukki to sun-cured turmeric fields in Alleppey, every MASALIQ pouch is roasted in small batches, cold-ground to preserve volatile oils, and sealed fresh without fillers or artificial dyes.
-          </p>
-          <a href="/about" class="link-editorial">
-            Read Our Story &rarr;
-          </a>
-        </div>
-
-        <div class="heritage-stats">
-          <div class="heritage-stat">
-            <span class="heritage-stat__num">100%</span>
-            <span class="heritage-stat__label">Pure Kerala Botanicals</span>
-          </div>
-          <div class="heritage-stat">
-            <span class="heritage-stat__num">0</span>
-            <span class="heritage-stat__label">Fillers or Artificial Dyes</span>
-          </div>
-          <div class="heritage-stat">
-            <span class="heritage-stat__num">5</span>
-            <span class="heritage-stat__label">Signature Small-Batch Spices</span>
-          </div>
-          <div class="heritage-stat">
-            <span class="heritage-stat__num">$45+</span>
-            <span class="heritage-stat__label">Free US Ground Shipping</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Teaser CTA: Shop the 5-Spice Signature Box -->
-    <section class="box-teaser">
-      <div class="page-container box-teaser__inner">
-        <div class="box-teaser__content">
-          <p class="page-eyebrow">The Complete Collection</p>
-          <h2 class="section-title-serif">
-            Shop the 5-Spice Signature Box
-          </h2>
-          <p class="box-teaser__copy">
-            Experience Garam Masala, Turmeric, Chilli, Coriander, and Cardamom in one matte obsidian tasting box. ${SIGNATURE_BOX.oneTimePrice} one-time, or save 15% with Subscribe &amp; Save.
-          </p>
-          <div class="box-teaser__actions">
-            <a href="/products#signature-box" class="btn-gold">
-              Shop the Box &mdash; ${SIGNATURE_BOX.oneTimePrice}
-            </a>
-            <a href="/products" class="btn-outline-gold">
-              Browse Individual Spices
-            </a>
-          </div>
-        </div>
-
-        <div class="box-teaser__visual" aria-hidden="true">
-          <div class="box-teaser__glow"></div>
-          {FLAVORS.slice(0, 3).map((f, idx) => (
-            <img
-              src={f.pouchImage}
-              alt=""
-              class={`box-teaser__pouch box-teaser__pouch--${idx}`}
-              loading="lazy"
-            />
-          ))}
-        </div>
-      </div>
-    </section>
+    <KeralaToUsSection client:load />
+    <SupplySpecsSection client:load />
+    <SpiceFlowSection client:load />
+    <TradeEnquirySection client:load />
   </div>
 </BaseLayout>
