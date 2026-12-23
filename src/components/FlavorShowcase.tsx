@@ -370,6 +370,7 @@ export function FlavorShowcase() {
       }, AUTOPLAY_DELAY_MS);
     };
 
+    let isRotating = false;
     const goToIndex = (nextIdx: number, manual = true) => {
       const total = FLAVORS.length;
       const normalized = ((nextIdx % total) + total) % total;
@@ -383,6 +384,7 @@ export function FlavorShowcase() {
         triggerExplode(entries[prevIdx], false);
         hoveredRef.current = false;
         setIsExploded(false);
+        isRotating = !reducedMotion;
       }
 
       let delta = normalized - (ring.value % total);
@@ -395,6 +397,9 @@ export function FlavorShowcase() {
         value: targetRingIdx,
         duration: reducedMotion ? 0 : 0.78,
         ease: 'power3.inOut',
+        onComplete: () => {
+          isRotating = false;
+        },
       });
 
       targetGlow.set(FLAVORS[normalized].glowColor);
@@ -484,7 +489,9 @@ export function FlavorShowcase() {
       }
       renderer.domElement.style.cursor =
         hitIdx !== -1 && hitIdx !== activeIdxRef.current ? 'pointer' : 'default';
-      setHoverState(hitIdx === activeIdxRef.current);
+      const isActiveSettled =
+        !isRotating && Math.abs(entries[activeIdxRef.current].root.position.x) < 0.28;
+      setHoverState(isActiveSettled && hitIdx === activeIdxRef.current);
     };
 
     const onPointerMove = (e: PointerEvent) => {
