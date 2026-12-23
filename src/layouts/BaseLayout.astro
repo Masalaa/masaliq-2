@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import { Navbar } from '../components/Navbar';
 import { CartDrawer } from '../components/CartDrawer';
-import Footer from '../components/Footer.astro';
+import { MasalaFooter } from '../components/MasalaFooter';
 import '../styles/main.css';
 import '../styles/flavorShowcase.css';
 import '../styles/site.css';
@@ -51,7 +51,7 @@ const {
       <slot />
     </main>
 
-    <Footer />
+    <MasalaFooter client:load />
 
     <CartDrawer client:load transition:persist="cart-drawer" />
   </body>
