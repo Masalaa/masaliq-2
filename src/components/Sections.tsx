@@ -7,6 +7,7 @@ export function Sections() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormNotice(SITE_CONTENT.contact.form.previewConfirmation);
+    event.currentTarget.reset();
   };
 
   return (

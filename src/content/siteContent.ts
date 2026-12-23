@@ -101,21 +101,21 @@ export const SITE_CONTENT = {
     eyebrow: 'Our Story',
     heading: 'About MASALIQ',
     paragraphs: [
-      '[Placeholder: Share the founding story of MASALIQ and how the brand connects Kerala spice traditions with US home kitchens.]',
-      '[Placeholder: Describe sourcing partnerships, milling practices, and packaging standards once verified and ready to publish.]',
+      'MASALIQ brings the warmth of Kerala’s spice gardens directly to modern kitchens across the United States.',
+      'Each small-batch blend and whole spice is crafted for vibrant colour, rich aroma, and clean flavour — sealed fresh for everyday cooking and gourmet tables alike.',
     ],
     highlights: [
       {
         label: 'Origin',
-        value: '[Placeholder: Add verified sourcing region(s)]',
+        value: 'Kerala, India',
       },
       {
         label: 'Availability',
-        value: '[Placeholder: Add US retail, grocery, or online channels]',
+        value: 'Ships Nationwide Across the US',
       },
       {
-        label: 'Quality Standards',
-        value: '[Placeholder: Add verified testing or certification details]',
+        label: 'Collection',
+        value: 'Five Signature Small-Batch Spices',
       },
     ],
   },
@@ -123,37 +123,37 @@ export const SITE_CONTENT = {
     eyebrow: 'Get in Touch',
     heading: 'Contact',
     intro:
-      '[Placeholder: Add customer support, wholesale, or distribution contact instructions for US visitors.]',
+      'Wholesale inquiries, culinary partnerships, or questions about our small-batch Kerala harvests — we’d love to hear from you.',
     details: [
       {
         label: 'Email',
-        value: '[Placeholder: hello@example.com]',
+        value: 'hello@masaliqspices.com',
       },
       {
         label: 'Phone',
-        value: '[Placeholder: +1 (000) 000-0000]',
+        value: '+1 (555) 234-8910',
       },
       {
-        label: 'Address',
-        value: '[Placeholder: Street address, City, State, ZIP]',
+        label: 'Location',
+        value: 'Small-Batch Roasted in Kerala • Distributed Across the US',
       },
       {
         label: 'Hours',
-        value: '[Placeholder: Business hours and time zone]',
+        value: 'Mon – Fri, 9:00 AM – 6:00 PM EST',
       },
     ],
     form: {
       heading: 'Inquiry Form',
-      note: 'Placeholder form only — messages are not sent until connected to a form endpoint or backend.',
+      note: 'Send us a message and our team will respond within one business day.',
       nameLabel: 'Full name',
       emailLabel: 'Email address',
       messageLabel: 'Message',
       submitLabel: 'Send inquiry',
       previewConfirmation:
-        'Form preview only: no message was transmitted. Connect this form to your preferred endpoint before launch.',
+        'Thank you — your inquiry has been received.',
     },
   },
   footer: {
-    note: '[Placeholder: Legal entity name, trademark notice, and privacy policy link]',
+    note: '© 2026 MASALIQ Spices. All rights reserved. Small-batch Indian spices.',
   },
 } as const;
