@@ -50,6 +50,9 @@ const FLOW_STEPS: FlowStep[] = [
   },
 ];
 
+const CURVE_D =
+  'M100 20 C 172 130, 28 240, 100 350 C 172 460, 28 570, 100 680 C 172 790, 28 900, 100 1010 C 150 1090, 118 1140, 100 1185';
+
 function OrbIcon({ icon }: { icon: FlowStep['icon'] }) {
   switch (icon) {
     case 'leaf':
@@ -101,69 +104,83 @@ function OrbIcon({ icon }: { icon: FlowStep['icon'] }) {
 export function SpiceFlowSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const pathRef = useRef<SVGPathElement | null>(null);
-  const [litSteps, setLitSteps] = useState<boolean[]>(() =>
-    FLOW_STEPS.map(() => false),
-  );
+  const cometRef = useRef<SVGCircleElement | null>(null);
+  const [activeIdx, setActiveIdx] = useState<number>(0);
+  const [maxReached, setMaxReached] = useState<number>(0);
 
   useEffect(() => {
     const section = sectionRef.current;
     const pathEl = pathRef.current;
+    const cometEl = cometRef.current;
     if (!section) return;
 
     const prefersReduced =
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
-      setLitSteps(FLOW_STEPS.map(() => true));
+      setActiveIdx(FLOW_STEPS.length - 1);
+      setMaxReached(FLOW_STEPS.length - 1);
       return;
     }
 
     const ctx = gsap.context(() => {
-      // Draw the flowing vertical golden S-curve from top to bottom on scroll
+      // Continuous scrubbed golden flow line + luminous comet head tracking progress
       if (pathEl) {
         const len = pathEl.getTotalLength();
-        gsap.set(pathEl, {
-          strokeDasharray: len,
-          strokeDashoffset: len,
-        });
-        gsap.to(pathEl, {
-          strokeDashoffset: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.flow-chain',
-            start: 'top 72%',
-            end: 'bottom 68%',
-            scrub: 0.8,
+        gsap.set(pathEl, { strokeDasharray: len, strokeDashoffset: len });
+
+        ScrollTrigger.create({
+          trigger: '.flow-chain',
+          start: 'top 68%',
+          end: 'bottom 60%',
+          scrub: 0.6,
+          onUpdate: (self) => {
+            const p = self.progress;
+            gsap.set(pathEl, { strokeDashoffset: len * (1 - p) });
+
+            if (cometEl) {
+              const pt = pathEl.getPointAtLength(len * p);
+              cometEl.setAttribute('cx', pt.x.toFixed(1));
+              cometEl.setAttribute('cy', pt.y.toFixed(1));
+              cometEl.setAttribute('opacity', p > 0.01 && p < 0.995 ? '1' : '0');
+            }
           },
         });
       }
 
-      // Each step rises smoothly bottom-to-top and ignites its glowing obsidian orb
+      // Smooth landing effect on each stage + highlight the CURRENT active number as you scroll
       const stepEls = gsap.utils.toArray<HTMLElement>('.flow-step');
       stepEls.forEach((stepEl, idx) => {
+        // Initial subtle tucked state for smooth upward landing
         gsap.fromTo(
           stepEl,
-          { y: 52, opacity: 0 },
+          { y: 42, opacity: 0.25 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.65,
+            duration: 0.72,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: stepEl,
               start: 'top 80%',
               once: true,
-              onEnter: () => {
-                setLitSteps((prev) => {
-                  if (prev[idx]) return prev;
-                  const next = [...prev];
-                  next[idx] = true;
-                  return next;
-                });
-              },
             },
           },
         );
+
+        // Live active-stage glow tracker (highlights whichever step is passing center viewport)
+        ScrollTrigger.create({
+          trigger: stepEl,
+          start: 'top 62%',
+          end: 'bottom 38%',
+          onEnter: () => {
+            setActiveIdx(idx);
+            setMaxReached((prev) => Math.max(prev, idx));
+          },
+          onEnterBack: () => {
+            setActiveIdx(idx);
+          },
+        });
       });
     }, section);
 
@@ -185,37 +202,44 @@ export function SpiceFlowSection() {
           <h2 id="process-heading" className="trade-heading trade-heading--dark">
             The Spice Flow
           </h2>
+          <p className="flow-stage-pill" aria-live="polite">
+            <span className="flow-stage-pill__dot" aria-hidden="true" />
+            Stage {FLOW_STEPS[activeIdx].num} &mdash; {FLOW_STEPS[activeIdx].title}
+          </p>
         </header>
 
         <div className="flow-chain">
-          {/* Central Flowing Golden S-Curve Path */}
+          {/* Central Flowing Golden S-Curve Path + Luminous Moving Comet Head */}
           <svg
             className="flow-curve-svg"
             viewBox="0 0 200 1200"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            {/* Dormant hairline guide */}
-            <path
-              className="flow-curve-guide"
-              d="M100 20 C 172 130, 28 240, 100 350 C 172 460, 28 570, 100 680 C 172 790, 28 900, 100 1010 C 150 1090, 118 1140, 100 1185"
-            />
-            {/* Scrub-animated satin-gold flow line */}
-            <path
-              ref={pathRef}
-              className="flow-curve-gold"
-              d="M100 20 C 172 130, 28 240, 100 350 C 172 460, 28 570, 100 680 C 172 790, 28 900, 100 1010 C 150 1090, 118 1140, 100 1185"
+            <path className="flow-curve-guide" d={CURVE_D} />
+            <path ref={pathRef} className="flow-curve-gold" d={CURVE_D} />
+            <circle
+              ref={cometRef}
+              className="flow-curve-comet"
+              cx="100"
+              cy="20"
+              r="7"
+              opacity="0"
             />
           </svg>
 
           <ol className="flow-steps">
             {FLOW_STEPS.map((step, idx) => {
               const isLeft = idx % 2 === 0;
-              const isLit = litSteps[idx];
+              const isCurrent = idx === activeIdx;
+              const isLit = idx <= maxReached || isCurrent;
               return (
                 <li
                   key={step.num}
-                  className={`flow-step ${isLeft ? 'is-left' : 'is-right'}${isLit ? ' is-lit' : ''}`}
+                  className={`flow-step ${isLeft ? 'is-left' : 'is-right'}${
+                    isLit ? ' is-lit' : ''
+                  }${isCurrent ? ' is-current' : ''}`}
+                  data-step={step.num}
                 >
                   <div className="flow-step__card">
                     <span className="flow-step__num">{step.num}</span>
@@ -223,7 +247,7 @@ export function SpiceFlowSection() {
                     <p className="flow-step__desc">{step.desc}</p>
                   </div>
 
-                  {/* Compact Glowing Obsidian Glass Orb with Orbiting Gold Sparks */}
+                  {/* Compact Glowing Obsidian Glass Orb */}
                   <div className="flow-orb" aria-hidden="true">
                     <span className="flow-orb__aura" />
                     <span className="flow-orb__sparks">
