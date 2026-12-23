@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import { Navbar } from '../components/Navbar';
+import { SmoothScroll } from '../components/SmoothScroll';
 import { MasalaFooter } from '../components/MasalaFooter';
 import '../styles/main.css';
 import '../styles/flavorShowcase.css';
@@ -45,6 +46,7 @@ const {
       Skip to content
     </a>
 
+    <SmoothScroll client:load transition:persist="smooth-scroll" />
     <Navbar client:load transition:persist="navbar" />
 
     <main id="main-content">

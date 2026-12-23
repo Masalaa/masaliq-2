@@ -47,23 +47,26 @@ function smoothJump(href: string, onDone?: () => void) {
 export function Navbar() {
   const [activeId, setActiveId] = useState<string>('home');
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
+  const [onHero, setOnHero] = useState<boolean>(true);
 
   useEffect(() => {
-    const ids = ['home', 'products', 'kerala-to-us', 'supply', 'process', 'enquire'];
-    const mapSection = (id: string) => (id === 'kerala-to-us' ? 'products' : id);
-
     const onScroll = () => {
-      const probe = window.scrollY + window.innerHeight * 0.36;
-      let current = 'home';
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const top = el.getBoundingClientRect().top + window.scrollY;
-        if (probe >= top) {
-          current = mapSection(id);
-        }
+      const hero = document.getElementById('home');
+      if (!hero) {
+        setOnHero(window.scrollY < window.innerHeight * 0.9);
+        return;
       }
-      setActiveId(current);
+      // Show floating navbar ONLY while the landing hero video is active (hide before Screen 2+)
+      const rect = hero.getBoundingClientRect();
+      const hideThreshold = window.innerHeight * 2.15;
+      const stillOnHero = rect.bottom > hideThreshold;
+      setOnHero(stillOnHero);
+      if (!stillOnHero) {
+        setMobileOpen(false);
+        setActiveId('products');
+      } else {
+        setActiveId('home');
+      }
     };
 
     onScroll();
@@ -97,7 +100,11 @@ export function Navbar() {
 
   return (
     <>
-      <header className="nav-islands" aria-label="Primary navigation">
+      <header
+        className={`nav-islands${onHero ? ' is-hero-visible' : ' is-hero-hidden'}`}
+        aria-label="Primary navigation"
+        inert={!onHero ? true : undefined}
+      >
         {/* Desktop Split Floating Glass Islands */}
         <div className="nav-islands__desktop">
           <a

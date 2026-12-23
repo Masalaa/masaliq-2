@@ -152,13 +152,25 @@ body {
   color: var(--ink-dark);
 }
 
-/* ─── Split Floating Glass Islands Navbar ─── */
+/* ─── Split Floating Glass Islands Navbar (Landing Hero ONLY) ─── */
 .nav-islands {
   position: fixed;
   inset-block-start: 20px;
   inset-inline: 0;
   z-index: 120;
   padding-inline: clamp(16px, 3vw, 40px);
+  pointer-events: none;
+  transition: opacity 0.32s ease, transform 0.32s ease;
+}
+
+.nav-islands.is-hero-hidden {
+  opacity: 0;
+  transform: translate3d(0, -18px, 0);
+  pointer-events: none;
+}
+
+.nav-islands.is-hero-hidden .nav-island,
+.nav-islands.is-hero-hidden .nav-islands__mobile {
   pointer-events: none;
 }
 

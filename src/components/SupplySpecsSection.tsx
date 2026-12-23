@@ -229,78 +229,62 @@ export function SupplySpecsSection() {
                   </div>
                 </div>
 
-                {/* 02 GRADES — 1024x1024 Export Grade-A harvest basket */}
+                {/* 02 GRADES — crisp 1024x1024 obsidian macro plate */}
                 <div
                   ref={(el) => { layerRefs.current[1] = el; }}
                   className="supply-layer"
                   aria-hidden={activeIdx !== 1}
                 >
-                  <div className="supply-visual__mask supply-visual__mask--basket">
+                  <div className="supply-visual__mask">
                     <img
-                      src="/images/kerala-basket.webp"
-                      alt="Handwoven basket of Export Grade-A Ceylon cinnamon, dried red chillies, raw Alleppey turmeric roots, emerald green cardamom pods, and black peppercorns"
-                      loading="lazy"
+                      src="/images/supply-02-grades.webp"
+                      alt="Export Grade-A whole star anise, Ceylon cinnamon, green cardamom pods, and vibrant golden turmeric and crimson chilli"
+                      loading="eager"
                     />
                   </div>
                 </div>
 
-                {/* 03 PACK SIZES — native 920px crisp pouch scale trio (no blurry mist) */}
+                {/* 03 PACK SIZES — crisp 1024x1024 studio trio with floor reflection */}
                 <div
                   ref={(el) => { layerRefs.current[2] = el; }}
                   className="supply-layer"
                   aria-hidden={activeIdx !== 2}
                 >
-                  <div className="supply-packs-crisp">
-                    <div className="sc-pack sc-pack--sm">
-                      <img src="/spices/chilli/pouch.webp" alt="Retail 100g stand-up pouch" loading="lazy" />
-                      <span>Retail &middot; 100g</span>
-                    </div>
-                    <div className="sc-pack sc-pack--md">
-                      <img src="/spices/garam-masala/pouch.webp" alt="Foodservice 1 kg pack" loading="lazy" />
-                      <span>Foodservice &middot; 1 kg</span>
-                    </div>
-                    <div className="sc-pack sc-pack--lg">
-                      <img src="/spices/turmeric/pouch.webp" alt="Export 25 kg multi-wall bag" loading="lazy" />
-                      <span>Export &middot; 25 kg</span>
-                    </div>
+                  <div className="supply-visual__mask">
+                    <img
+                      src="/images/supply-03-packs.webp"
+                      alt="Retail, foodservice, and export stand-up pouch sizes on obsidian slate"
+                      loading="eager"
+                    />
                   </div>
                 </div>
 
-                {/* 04 MINIMUM ORDER — razor-sharp 5-lot arc + volume scale bar */}
+                {/* 04 MINIMUM ORDER — crisp 1024x1024 5-pouch lot lineup */}
                 <div
                   ref={(el) => { layerRefs.current[3] = el; }}
                   className="supply-layer"
                   aria-hidden={activeIdx !== 3}
                 >
-                  <div className="supply-lots-crisp">
-                    <div className="supply-lots-fan">
-                      <img className="sc-fan sc-fan--0" src="/spices/coriander/pouch.webp" alt="Coriander lot" loading="lazy" />
-                      <img className="sc-fan sc-fan--1" src="/spices/turmeric/pouch.webp" alt="Turmeric lot" loading="lazy" />
-                      <img className="sc-fan sc-fan--2" src="/spices/garam-masala/pouch.webp" alt="Garam Masala lot" loading="lazy" />
-                      <img className="sc-fan sc-fan--3" src="/spices/chilli/pouch.webp" alt="Chilli lot" loading="lazy" />
-                      <img className="sc-fan sc-fan--4" src="/spices/cardamom/pouch.webp" alt="Cardamom lot" loading="lazy" />
-                    </div>
-                    <div className="supply-lots-scale" aria-hidden="true">
-                      <span>Trial Lot</span>
-                      <i />
-                      <span>LCL</span>
-                      <i />
-                      <span>Full Container</span>
-                    </div>
+                  <div className="supply-visual__mask">
+                    <img
+                      src="/images/supply-04-lots.webp"
+                      alt="Complete five-spice lot lineup from trial lots to full container loads"
+                      loading="eager"
+                    />
                   </div>
                 </div>
 
-                {/* 05 PRIVATE LABELLING — crisp single hero studio pouch (616x920 native) */}
+                {/* 05 PRIVATE LABELLING — crisp 1024x1024 hero pouch with emerald-gold lighting */}
                 <div
                   ref={(el) => { layerRefs.current[4] = el; }}
                   className="supply-layer"
                   aria-hidden={activeIdx !== 4}
                 >
-                  <div className="supply-label-crisp">
+                  <div className="supply-visual__mask">
                     <img
-                      src="/spices/cardamom/pouch.webp"
-                      alt="Custom private-label matte stand-up pouch prototype"
-                      loading="lazy"
+                      src="/images/supply-05-label.webp"
+                      alt="Custom private-label matte stand-up spice pouch on obsidian slate"
+                      loading="eager"
                     />
                   </div>
                 </div>

@@ -22,7 +22,7 @@ export function KeralaToUsSection() {
       aria-labelledby="kerala-heading"
     >
       <div className="trade-container kerala-grid">
-        {/* Left: True Stationary Fixed-Canvas Window Reveal */}
+        {/* Left: True Stationary Fixed-Canvas Window Reveal (clean single frame) */}
         <div className="kerala-visuals">
           <div className="kerala-estate-frame">
             {/* Fixed stationary canvas revealed purely by the scrolling clipped frame */}
@@ -32,14 +32,6 @@ export function KeralaToUsSection() {
               className="kerala-estate-canvas"
               loading="eager"
               decoding="async"
-            />
-          </div>
-
-          <div className="kerala-basket-card">
-            <img
-              src="/images/kerala-basket.webp"
-              alt="Handwoven basket holding cinnamon, whole red chillies, raw turmeric root, black pepper, and green cardamom"
-              loading="lazy"
             />
           </div>
         </div>

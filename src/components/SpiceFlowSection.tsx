@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { FlowOrbs3D } from './FlowOrbs3D';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -8,7 +9,6 @@ interface FlowStep {
   num: string;
   title: string;
   desc: string;
-  icon: 'leaf' | 'seeds' | 'mortar' | 'flask' | 'pack' | 'ship';
 }
 
 const FLOW_STEPS: FlowStep[] = [
@@ -16,104 +16,52 @@ const FLOW_STEPS: FlowStep[] = [
     num: '01',
     title: 'Sourcing',
     desc: 'Direct single-origin harvest from partner estates in Idukki, Wayanad, and Malabar.',
-    icon: 'leaf',
   },
   {
     num: '02',
     title: 'Cleaning',
     desc: 'Precision destoning, optical sorting, and gentle sun-curing to preserve whole aroma.',
-    icon: 'seeds',
   },
   {
     num: '03',
     title: 'Grinding',
     desc: 'Small-batch cold-milling that locks in volatile essential oils and natural color.',
-    icon: 'mortar',
   },
   {
     num: '04',
     title: 'Lab Testing',
     desc: 'Batch-level purity, moisture, and essential-oil verification with full Certificate of Analysis.',
-    icon: 'flask',
   },
   {
     num: '05',
     title: 'Packing',
     desc: 'Nitrogen-flushed barrier pouches or multi-wall export bags sealed immediately after milling.',
-    icon: 'pack',
   },
   {
     num: '06',
     title: 'Shipping',
     desc: 'Consolidated air or sea freight directly from Cochin to your US port or warehouse.',
-    icon: 'ship',
   },
 ];
 
 const CURVE_D =
   'M100 20 C 172 130, 28 240, 100 350 C 172 460, 28 570, 100 680 C 172 790, 28 900, 100 1010 C 150 1090, 118 1140, 100 1185';
 
-function OrbIcon({ icon }: { icon: FlowStep['icon'] }) {
-  switch (icon) {
-    case 'leaf':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 19c2-7 8-13 15-14-1 7-7 13-15 14Z" />
-          <path d="M5 19c3-4 7-7 11-9" />
-        </svg>
-      );
-    case 'seeds':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <ellipse cx="9" cy="11" rx="3" ry="5" transform="rotate(-24 9 11)" />
-          <ellipse cx="15.5" cy="13.5" rx="3" ry="5" transform="rotate(24 15.5 13.5)" />
-        </svg>
-      );
-    case 'mortar':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 12h14l-1.5 6a3 3 0 0 1-2.9 2.2H9.4A3 3 0 0 1 6.5 18L5 12Z" />
-          <path d="m14 12 4-7" />
-        </svg>
-      );
-    case 'flask':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M9.5 4h5M10.5 4v5.5L5.8 18a1.5 1.5 0 0 0 1.3 2.2h9.8a1.5 1.5 0 0 0 1.3-2.2l-4.7-8.5V4" />
-          <path d="M8 15h8" />
-        </svg>
-      );
-    case 'pack':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M6.5 4h11l1.2 15.2a1.6 1.6 0 0 1-1.6 1.8H6.9a1.6 1.6 0 0 1-1.6-1.8L6.5 4Z" />
-          <path d="M6.2 8h11.6" />
-        </svg>
-      );
-    case 'ship':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 15.5 12 18l8-2.5-2-6.5H6l-2 6.5Z" />
-          <path d="M9 9V5.5h6V9" />
-          <path d="M3 19.5c2 1 4 1 6 0s4-1 6 0 4 1 6 0" />
-        </svg>
-      );
-  }
-}
-
 export function SpiceFlowSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const chainRef = useRef<HTMLDivElement | null>(null);
   const pathRef = useRef<SVGPathElement | null>(null);
   const cometRef = useRef<SVGCircleElement | null>(null);
   const pillRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
+    const chain = chainRef.current;
     const pathEl = pathRef.current;
     const cometEl = cometRef.current;
-    if (!section) return;
+    if (!section || !chain) return;
 
-    const stepEls = Array.from(section.querySelectorAll<HTMLElement>('.flow-step'));
+    const stepEls = Array.from(chain.querySelectorAll<HTMLElement>('.flow-step'));
     const prefersReduced =
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -121,47 +69,27 @@ export function SpiceFlowSection() {
     if (prefersReduced) {
       stepEls.forEach((el) => {
         el.classList.add('is-revealed', 'is-completed');
-        gsap.set(el, { opacity: 1, y: 0 });
       });
       if (stepEls[0]) stepEls[0].classList.add('is-current');
       return;
     }
 
-    // Initially ONLY stage 01 is revealed; 02–06 wait smoothly below
-    stepEls.forEach((el, idx) => {
-      if (idx === 0) {
-        el.classList.add('is-revealed', 'is-current', 'is-completed');
-        gsap.set(el, { opacity: 1, y: 0 });
-      } else {
-        el.classList.remove('is-revealed', 'is-current', 'is-completed');
-        gsap.set(el, { opacity: 0, y: 34 });
-      }
-    });
-
-    const applyActiveStep = (activeIndex: number) => {
+    // Initially ONLY Stage 01 is visible; Stages 02-06 (icon AND text!) start completely hidden
+    // until the golden flowing comet reaches each stage's orb in the MIDDLE of the viewport!
+    const setStageVisibility = (activeIdx: number) => {
       stepEls.forEach((el, idx) => {
-        const isCurrent = idx === activeIndex;
-        const isCompleted = idx <= activeIndex;
+        const revealed = idx <= activeIdx;
+        const isCurrent = idx === activeIdx;
+        el.classList.toggle('is-revealed', revealed);
+        el.classList.toggle('is-completed', revealed);
         el.classList.toggle('is-current', isCurrent);
-        el.classList.toggle('is-completed', isCompleted);
-
-        if (isCompleted && !el.classList.contains('is-revealed')) {
-          el.classList.add('is-revealed');
-          gsap.to(el, {
-            opacity: 1,
-            y: 0,
-            duration: 0.65,
-            ease: 'power3.out',
-            overwrite: 'auto',
-          });
-        }
       });
-
       if (pillRef.current) {
-        const st = FLOW_STEPS[activeIndex];
+        const st = FLOW_STEPS[activeIdx];
         pillRef.current.textContent = `Stage ${st.num} — ${st.title}`;
       }
     };
+    setStageVisibility(0);
 
     const ctx = gsap.context(() => {
       let totalLen = 0;
@@ -170,38 +98,58 @@ export function SpiceFlowSection() {
         gsap.set(pathEl, { strokeDasharray: totalLen, strokeDashoffset: totalLen });
       }
 
-      // Single zero-rerender ScrollTrigger drives path draw, comet dot, and active glow stage BOTH down and up
-      let lastIdx = 0;
+      // Trigger ratios measured cleanly from each orb's Y position inside the SVG curve
+      let thresholds = FLOW_STEPS.map((_, i) => i / (FLOW_STEPS.length - 1));
+      const computeThresholds = () => {
+        const cRect = chain.getBoundingClientRect();
+        const ch = Math.max(1, cRect.height);
+        thresholds = stepEls.map((el, i) => {
+          if (i === 0) return 0;
+          const orb = el.querySelector('.flow-orb') ?? el;
+          const oRect = orb.getBoundingClientRect();
+          const relY = (oRect.top + oRect.height * 0.5 - cRect.top) / ch;
+          return Math.max(0.05, Math.min(0.98, relY));
+        });
+      };
+      computeThresholds();
+      window.addEventListener('resize', computeThresholds);
+
+      let lastActive = 0;
+      // Scrubs right down the EXACT vertical MIDDLE of the viewport (52%)!
       ScrollTrigger.create({
-        trigger: '.flow-chain',
-        start: 'top 66%',
-        end: 'bottom 58%',
-        scrub: 0.55,
+        trigger: chain,
+        start: 'top 52%',
+        end: 'bottom 52%',
+        scrub: 0.45,
         onUpdate: (self) => {
           const p = self.progress;
           if (pathEl && totalLen > 0) {
-            const draw = totalLen * (1 - p);
-            pathEl.style.strokeDashoffset = draw.toFixed(1);
-
+            pathEl.style.strokeDashoffset = (totalLen * (1 - p)).toFixed(1);
             if (cometEl) {
               const pt = pathEl.getPointAtLength(totalLen * p);
               cometEl.setAttribute('cx', pt.x.toFixed(1));
               cometEl.setAttribute('cy', pt.y.toFixed(1));
-              cometEl.style.opacity = p > 0.01 && p < 0.995 ? '1' : '0';
+              cometEl.style.opacity = p > 0.008 && p < 0.996 ? '1' : '0';
             }
           }
 
-          // Map scroll progress cleanly across the 6 stages (works identically scrolling down & up!)
-          const idx = Math.min(
-            FLOW_STEPS.length - 1,
-            Math.max(0, Math.floor(p * FLOW_STEPS.length)),
-          );
-          if (idx !== lastIdx) {
-            lastIdx = idx;
-            applyActiveStep(idx);
+          // Reveal each stage strictly when the flowing line TOUCHES its circular icon!
+          let activeIdx = 0;
+          for (let i = 0; i < thresholds.length; i++) {
+            if (p + 0.015 >= thresholds[i]) {
+              activeIdx = i;
+            }
+          }
+          if (activeIdx !== lastActive) {
+            lastActive = activeIdx;
+            setStageVisibility(activeIdx);
           }
         },
       });
+
+      return () => {
+        window.removeEventListener('resize', computeThresholds);
+      };
     }, section);
 
     return () => ctx.revert();
@@ -228,7 +176,7 @@ export function SpiceFlowSection() {
           </p>
         </header>
 
-        <div className="flow-chain">
+        <div ref={chainRef} className="flow-chain">
           <svg
             className="flow-curve-svg"
             viewBox="0 0 200 1200"
@@ -242,7 +190,7 @@ export function SpiceFlowSection() {
               className="flow-curve-comet"
               cx="100"
               cy="20"
-              r="6.5"
+              r="7"
               style={{ opacity: 0 }}
             />
           </svg>
@@ -264,17 +212,18 @@ export function SpiceFlowSection() {
                     <p className="flow-step__desc">{step.desc}</p>
                   </div>
 
-                  {/* Black Circular Icon Container With Breathing Golden Glow */}
+                  {/* Black Circular Obsidian Container (revealed strictly when touched by flow!) */}
                   <div className="flow-orb" aria-hidden="true">
                     <span className="flow-orb__aura" />
-                    <span className="flow-orb__core">
-                      <OrbIcon icon={step.icon} />
-                    </span>
+                    <span className="flow-orb__core" />
                   </div>
                 </li>
               );
             })}
           </ol>
+
+          {/* Single Shared Three.js WebGL Stage Rendering All 6 Realistic 3D Gold Models */}
+          <FlowOrbs3D chainRef={chainRef} />
         </div>
       </div>
     </section>
