@@ -10,34 +10,7 @@ export function Sections() {
   };
 
   return (
-    <>
-      <section id="products" className="content-section section-products">
-        <div className="container">
-          <p className="section-eyebrow">{SITE_CONTENT.products.eyebrow}</p>
-          <h2 className="section-heading" id="products-heading" tabIndex={-1}>
-            {SITE_CONTENT.products.heading}
-          </h2>
-          <p className="section-intro">{SITE_CONTENT.products.intro}</p>
-          <p className="placeholder-banner">{SITE_CONTENT.products.placeholderNotice}</p>
-
-          <ul className="product-grid" role="list">
-            {SITE_CONTENT.products.items.map((product) => (
-              <li
-                key={product.id}
-                className="product-card"
-                style={{ '--spice-accent': product.accentColor } as React.CSSProperties}
-              >
-                <div className="product-card__bar" aria-hidden="true" />
-                <h3 className="product-card__title">{product.name}</h3>
-                <p className="product-card__tagline">{product.packTagline}</p>
-                <p className="product-card__desc">{product.description}</p>
-                <p className="product-card__meta">{product.placeholderMeta}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
+    <div className="lower-pages">
       <section id="about" className="content-section section-about">
         <div className="container about-layout">
           <div className="about-copy">
@@ -144,6 +117,6 @@ export function Sections() {
           <p className="site-footer__note">{SITE_CONTENT.footer.note}</p>
         </div>
       </footer>
-    </>
+    </div>
   );
 }

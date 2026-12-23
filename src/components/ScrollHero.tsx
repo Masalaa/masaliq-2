@@ -59,9 +59,10 @@ export function ScrollHero({
     let smoothProgress = 0;
     let desiredTime: number | null = null;
 
+    // Reserve 2 viewports after video finishes (300vh): Page 2 overlaps smoothly only once video hits 100%
     const getScrollProgress = (): { progress: number; below: boolean } => {
       const rect = section.getBoundingClientRect();
-      const scrollable = Math.max(1, section.offsetHeight - window.innerHeight);
+      const scrollable = Math.max(1, section.offsetHeight - window.innerHeight * 2);
       const traveled = -rect.top;
       const progress = Math.max(0, Math.min(1, traveled / scrollable));
       const below = traveled >= scrollable + 12;

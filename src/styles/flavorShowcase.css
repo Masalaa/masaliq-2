@@ -1,0 +1,366 @@
+/* ───────────────────────────────────────────────────────────────
+   MASALIQ — 3D Parallax Curtain 5-Flavor Exploded Showcase
+   Theme: Obsidian charcoal #0F1311, Satin gold #D4AF37, Warm ivory #F5F2EB
+   Page 2 slides over Page 1, locks for ~2x scroll before Page 3 slides over
+   ─────────────────────────────────────────────────────────────── */
+
+/* Parallax layering across Page 1 -> Page 2 (2x hold) -> Page 3 */
+.scroll-hero,
+.hero-static {
+  position: relative;
+  z-index: 1;
+}
+
+.flavor-showcase-track {
+  position: relative;
+  z-index: 10;
+  /* Slide up directly over pinned final frame of Page 1, then lock sticky for 2x viewport scroll */
+  margin-block-start: -100vh;
+  margin-block-start: -100dvh;
+  block-size: 300vh;
+  block-size: 300dvh;
+  background-color: #0f1311;
+  box-shadow: 0 -28px 80px rgba(0, 0, 0, 0.85);
+}
+
+.flavor-showcase-anchor {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 100vh;
+  inset-block-start: 100dvh;
+  inline-size: 1px;
+  block-size: 200vh;
+  block-size: 200dvh;
+  pointer-events: none;
+}
+
+.lower-pages {
+  position: relative;
+  z-index: 20;
+  background-color: #111714;
+  box-shadow: 0 -24px 64px rgba(0, 0, 0, 0.72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flavor-showcase-track {
+    margin-block-start: 0;
+    block-size: auto;
+  }
+
+  .flavor-showcase-anchor {
+    inset-block-start: 0;
+  }
+}
+
+.flavor-showcase {
+  --obsidian: #0f1311;
+  --gold-satin: #d4af37;
+  --ivory: #f5f2eb;
+  --ivory-muted: rgba(245, 242, 235, 0.72);
+  --active-glow: #c98a2e;
+  --active-accent: #d4af37;
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  position: sticky;
+  inset-block-start: 0;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: calc(var(--nav-height, 44px) + clamp(14px, 2.5vh, 30px)) clamp(18px, 3vh, 36px);
+  background-color: var(--obsidian);
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  overflow: hidden;
+  border-block-start: 1px solid rgba(212, 175, 55, 0.18);
+  isolation: isolate;
+}
+
+/* Smooth radial ambient glow shifting per active flavor */
+.flavor-showcase__ambient,
+.flavor-showcase__ambient-core {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.flavor-showcase__ambient {
+  background: radial-gradient(
+    ellipse 60% 54% at 50% 56%,
+    color-mix(in srgb, var(--active-glow) 34%, transparent) 0%,
+    color-mix(in srgb, var(--active-glow) 11%, transparent) 44%,
+    transparent 74%
+  );
+  transition: background 0.65s ease, opacity 0.45s ease;
+}
+
+.flavor-showcase__ambient-core {
+  background: radial-gradient(
+    circle 360px at 50% 56%,
+    color-mix(in srgb, var(--active-glow) 52%, transparent) 0%,
+    transparent 68%
+  );
+  opacity: 0.45;
+  transform: scale(0.92);
+  transition: opacity 0.4s ease, transform 0.45s ease, background 0.6s ease;
+}
+
+.flavor-showcase.is-exploded .flavor-showcase__ambient-core {
+  opacity: 0.96;
+  transform: scale(1.22);
+}
+
+.flavor-showcase__inner {
+  inline-size: min(1440px, 100%);
+  margin-inline: auto;
+  padding-inline: clamp(14px, 3vw, 28px);
+}
+
+/* Header */
+.flavor-showcase__header {
+  text-align: center;
+  margin-block-end: clamp(6px, 1.2vh, 14px);
+}
+
+.flavor-showcase__eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold-satin);
+}
+
+.flavor-showcase__heading {
+  margin: 0 0 5px;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: 0.02em;
+  color: var(--ivory);
+}
+
+.flavor-showcase__active-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.94rem;
+  margin-block-end: 2px;
+}
+
+.flavor-showcase__active-name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--gold-satin);
+  letter-spacing: 0.03em;
+}
+
+.flavor-showcase__active-sep {
+  color: rgba(212, 175, 55, 0.45);
+}
+
+.flavor-showcase__active-tagline {
+  color: var(--ivory);
+  font-weight: 400;
+}
+
+.flavor-showcase__hint {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  color: var(--ivory-muted);
+}
+
+/* ─── Real 3D Three.js Stage (bigger pouches + generous floating room) ─── */
+.three-stage-wrap {
+  position: relative;
+  inline-size: 100%;
+  block-size: clamp(430px, 64vh, 620px);
+  margin-block-end: clamp(8px, 1.5vh, 16px);
+}
+
+.three-stage-host {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+}
+
+.three-showcase-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Delicate outward gold dotted elbow leader lines (never crossing center pouch) */
+.three-leaders-svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.three-leader {
+  fill: none;
+  stroke: #d4af37;
+  stroke-width: 1.2;
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* Crisp borderless horizontal warm-ivory labels matching reference style */
+.three-labels-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.three-label {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #f5f2eb;
+  white-space: nowrap;
+  text-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.98),
+    0 0 24px rgba(15, 19, 17, 0.96);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Desktop Quick Index Pills */
+.flavor-index {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.flavor-index__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  background: rgba(15, 19, 17, 0.72);
+  color: var(--ivory-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+}
+
+.flavor-index__btn:hover {
+  color: var(--ivory);
+  border-color: rgba(212, 175, 55, 0.55);
+}
+
+.flavor-index__btn.is-active {
+  color: var(--ivory);
+  border-color: var(--gold-satin);
+  background: color-mix(in srgb, var(--active-glow) 22%, rgba(15, 19, 17, 0.9));
+}
+
+.flavor-index__dot {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+}
+
+/* ─── Mobile Layout (Idea 2, < 768px) ─── */
+@media (max-width: 767px) {
+  .three-stage-wrap {
+    block-size: 400px;
+  }
+
+  .three-label {
+    font-size: 0.68rem;
+    max-inline-size: 112px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
+  }
+}
+
+.flavor-selector {
+  inline-size: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.flavor-selector__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 3px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--ivory-muted);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+
+.flavor-selector__btn.is-active {
+  color: var(--ivory);
+  border-color: var(--gold-satin);
+  background: color-mix(in srgb, var(--btn-glow) 24%, rgba(15, 19, 17, 0.92));
+  transform: translate3d(0, -2px, 0);
+}
+
+.flavor-selector__thumb {
+  inline-size: 32px;
+  block-size: 32px;
+  display: grid;
+  place-items: center;
+}
+
+.flavor-selector__name {
+  font-size: 0.62rem;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Borderless free-floating spice cutout (no circular ring/badge!) */
+.ingredient-cutout {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
+}
+
+.ingredient-fallback {
+  inline-size: 100%;
+  block-size: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.ingredient-fallback svg {
+  inline-size: 80%;
+  block-size: 80%;
+}

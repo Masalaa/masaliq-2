@@ -1,0 +1,434 @@
+export type SpiceIconKey =
+  | 'cinnamon'
+  | 'star-anise'
+  | 'cloves'
+  | 'peppercorns'
+  | 'nutmeg'
+  | 'turmeric-root'
+  | 'powder-mist'
+  | 'curcumin'
+  | 'rhizome'
+  | 'red-chilli'
+  | 'chilli-flakes'
+  | 'crimson-dust'
+  | 'dried-pod'
+  | 'coriander-seeds'
+  | 'cilantro'
+  | 'citrus'
+  | 'golden-grind'
+  | 'cardamom-pod'
+  | 'black-seeds'
+  | 'botanical-mist'
+  | 'green-husk';
+
+export interface IngredientConfig {
+  id: string;
+  label: string;
+  image: string;
+  icon: SpiceIconKey;
+  side: 'left' | 'right';
+  /** Desktop 3D explosion offset (world units are scaled in FlavorShowcase) */
+  x: number;
+  y: number;
+  rotate: number;
+  scale: number;
+  /** Compact mobile explosion offset (< 768px) */
+  mobileX: number;
+  mobileY: number;
+  mobileScale: number;
+}
+
+export interface FlavorConfig {
+  id: string;
+  slug: string;
+  name: string;
+  shortName: string;
+  packBadge: string;
+  tagline: string;
+  glowColor: string;
+  accentColor: string;
+  pouchImage: string;
+  powderImage: string;
+  ingredients: IngredientConfig[];
+}
+
+export const FLAVORS: FlavorConfig[] = [
+  {
+    id: 'garam-masala',
+    slug: 'garam-masala',
+    name: 'Garam Masala',
+    shortName: 'Garam Masala',
+    packBadge: 'Authentic Blend',
+    tagline: 'Warm, Woody & Aromatic',
+    glowColor: '#C98A2E',
+    accentColor: '#D4AF37',
+    pouchImage: '/spices/garam-masala/pouch.webp',
+    powderImage: '/spices/garam-masala/powder.webp',
+    ingredients: [
+      {
+        id: 'gm-1',
+        label: 'Ceylon Cinnamon',
+        image: '/spices/garam-masala/spice-1.webp',
+        icon: 'cinnamon',
+        side: 'left',
+        x: -222,
+        y: -118,
+        rotate: -10,
+        scale: 1.08,
+        mobileX: -124,
+        mobileY: -102,
+        mobileScale: 0.78,
+      },
+      {
+        id: 'gm-3',
+        label: 'Cloves',
+        image: '/spices/garam-masala/spice-3.webp',
+        icon: 'cloves',
+        side: 'left',
+        x: -242,
+        y: -4,
+        rotate: -6,
+        scale: 0.94,
+        mobileX: -138,
+        mobileY: -6,
+        mobileScale: 0.68,
+      },
+      {
+        id: 'gm-4',
+        label: 'Black Peppercorns',
+        image: '/spices/garam-masala/spice-4.webp',
+        icon: 'peppercorns',
+        side: 'left',
+        x: -214,
+        y: 112,
+        rotate: 8,
+        scale: 0.98,
+        mobileX: -116,
+        mobileY: 114,
+        mobileScale: 0.72,
+      },
+      {
+        id: 'gm-2',
+        label: 'Star Anise',
+        image: '/spices/garam-masala/spice-2.webp',
+        icon: 'star-anise',
+        side: 'right',
+        x: 222,
+        y: -118,
+        rotate: 12,
+        scale: 1.08,
+        mobileX: 124,
+        mobileY: -102,
+        mobileScale: 0.78,
+      },
+      {
+        id: 'gm-5',
+        label: 'Cardamom Pods',
+        image: '/spices/garam-masala/spice-5.webp',
+        icon: 'cardamom-pod',
+        side: 'right',
+        x: 242,
+        y: 0,
+        rotate: 10,
+        scale: 0.92,
+        mobileX: 138,
+        mobileY: -6,
+        mobileScale: 0.68,
+      },
+      {
+        id: 'gm-6',
+        label: 'Nutmeg',
+        image: '/spices/garam-masala/spice-6.webp',
+        icon: 'nutmeg',
+        side: 'right',
+        x: 214,
+        y: 112,
+        rotate: -10,
+        scale: 0.94,
+        mobileX: 116,
+        mobileY: 114,
+        mobileScale: 0.72,
+      },
+    ],
+  },
+  {
+    id: 'turmeric',
+    slug: 'turmeric',
+    name: 'Turmeric Powder',
+    shortName: 'Turmeric',
+    packBadge: 'Pure & Natural',
+    tagline: 'Earthy & Sun-Cured',
+    glowColor: '#E8A317',
+    accentColor: '#E8A317',
+    pouchImage: '/spices/turmeric/pouch.webp',
+    powderImage: '/spices/turmeric/powder.webp',
+    ingredients: [
+      {
+        id: 'tm-1',
+        label: 'Raw Alleppey Root',
+        image: '/spices/turmeric/spice-1.webp',
+        icon: 'turmeric-root',
+        side: 'left',
+        x: -224,
+        y: -92,
+        rotate: -10,
+        scale: 1.04,
+        mobileX: -124,
+        mobileY: -94,
+        mobileScale: 0.78,
+      },
+      {
+        id: 'tm-3',
+        label: 'Curcumin Rich',
+        image: '/spices/turmeric/spice-3.webp',
+        icon: 'curcumin',
+        side: 'left',
+        x: -220,
+        y: 90,
+        rotate: -4,
+        scale: 1.0,
+        mobileX: -122,
+        mobileY: 82,
+        mobileScale: 0.76,
+      },
+      {
+        id: 'tm-2',
+        label: 'Golden Powder Mist',
+        image: '/spices/turmeric/spice-2.webp',
+        icon: 'powder-mist',
+        side: 'right',
+        x: 224,
+        y: -96,
+        rotate: 8,
+        scale: 1.08,
+        mobileX: 124,
+        mobileY: -92,
+        mobileScale: 0.8,
+      },
+      {
+        id: 'tm-4',
+        label: 'Sun-Cured Rhizome',
+        image: '/spices/turmeric/spice-4.webp',
+        icon: 'rhizome',
+        side: 'right',
+        x: 220,
+        y: 86,
+        rotate: 10,
+        scale: 1.02,
+        mobileX: 122,
+        mobileY: 82,
+        mobileScale: 0.76,
+      },
+    ],
+  },
+  {
+    id: 'chilli',
+    slug: 'chilli',
+    name: 'Chilli Powder',
+    shortName: 'Chilli',
+    packBadge: 'Rich & Spicy',
+    tagline: 'Bold, Vibrant Heat',
+    glowColor: '#B5281C',
+    accentColor: '#D64538',
+    pouchImage: '/spices/chilli/pouch.webp',
+    powderImage: '/spices/chilli/powder.webp',
+    ingredients: [
+      {
+        id: 'ch-1',
+        label: 'Whole Red Chillies',
+        image: '/spices/chilli/spice-1.webp',
+        icon: 'red-chilli',
+        side: 'left',
+        x: -220,
+        y: -94,
+        rotate: -12,
+        scale: 1.08,
+        mobileX: -122,
+        mobileY: -94,
+        mobileScale: 0.8,
+      },
+      {
+        id: 'ch-2',
+        label: 'Crushed Flakes',
+        image: '/spices/chilli/spice-2.webp',
+        icon: 'chilli-flakes',
+        side: 'left',
+        x: -224,
+        y: 86,
+        rotate: -6,
+        scale: 1.02,
+        mobileX: -122,
+        mobileY: 84,
+        mobileScale: 0.78,
+      },
+      {
+        id: 'ch-4',
+        label: 'Kashmiri Chillies',
+        image: '/spices/chilli/spice-4.webp',
+        icon: 'dried-pod',
+        side: 'right',
+        x: 218,
+        y: -92,
+        rotate: 10,
+        scale: 1.06,
+        mobileX: 122,
+        mobileY: -92,
+        mobileScale: 0.78,
+      },
+      {
+        id: 'ch-3',
+        label: 'Crimson Spice Mist',
+        image: '/spices/chilli/spice-3.webp',
+        icon: 'crimson-dust',
+        side: 'right',
+        x: 224,
+        y: 86,
+        rotate: 8,
+        scale: 1.12,
+        mobileX: 122,
+        mobileY: 84,
+        mobileScale: 0.8,
+      },
+    ],
+  },
+  {
+    id: 'coriander',
+    slug: 'coriander',
+    name: 'Coriander Powder',
+    shortName: 'Coriander',
+    packBadge: 'Aromatic & Fresh',
+    tagline: 'Bright & Citrusy',
+    glowColor: '#A88446',
+    accentColor: '#C5A263',
+    pouchImage: '/spices/coriander/pouch.webp',
+    powderImage: '/spices/coriander/powder.webp',
+    ingredients: [
+      {
+        id: 'co-1',
+        label: 'Roasted Seeds',
+        image: '/spices/coriander/spice-1.webp',
+        icon: 'coriander-seeds',
+        side: 'left',
+        x: -222,
+        y: -94,
+        rotate: -8,
+        scale: 1.02,
+        mobileX: -124,
+        mobileY: -94,
+        mobileScale: 0.76,
+      },
+      {
+        id: 'co-3',
+        label: 'Warm Citrus',
+        image: '/spices/coriander/spice-3.webp',
+        icon: 'citrus',
+        side: 'left',
+        x: -220,
+        y: 86,
+        rotate: -10,
+        scale: 1.02,
+        mobileX: -122,
+        mobileY: 82,
+        mobileScale: 0.76,
+      },
+      {
+        id: 'co-2',
+        label: 'Fresh Cilantro Notes',
+        image: '/spices/coriander/spice-2.webp',
+        icon: 'cilantro',
+        side: 'right',
+        x: 220,
+        y: -94,
+        rotate: 10,
+        scale: 1.02,
+        mobileX: 122,
+        mobileY: -92,
+        mobileScale: 0.76,
+      },
+      {
+        id: 'co-4',
+        label: 'Golden Fine Grind',
+        image: '/spices/coriander/spice-4.webp',
+        icon: 'golden-grind',
+        side: 'right',
+        x: 224,
+        y: 86,
+        rotate: 8,
+        scale: 1.04,
+        mobileX: 122,
+        mobileY: 82,
+        mobileScale: 0.78,
+      },
+    ],
+  },
+  {
+    id: 'cardamom',
+    slug: 'cardamom',
+    name: 'Cardamom',
+    shortName: 'Cardamom',
+    packBadge: 'Premium Quality',
+    tagline: 'Sweet & Floral',
+    glowColor: '#2E7D4F',
+    accentColor: '#4BA16E',
+    pouchImage: '/spices/cardamom/pouch.webp',
+    powderImage: '/spices/cardamom/powder.webp',
+    ingredients: [
+      {
+        id: 'cd-1',
+        label: 'Idukki Green Pods',
+        image: '/spices/cardamom/spice-1.webp',
+        icon: 'cardamom-pod',
+        side: 'left',
+        x: -222,
+        y: -94,
+        rotate: -10,
+        scale: 1.06,
+        mobileX: -122,
+        mobileY: -94,
+        mobileScale: 0.78,
+      },
+      {
+        id: 'cd-3',
+        label: 'Botanical Mist',
+        image: '/spices/cardamom/spice-3.webp',
+        icon: 'botanical-mist',
+        side: 'left',
+        x: -220,
+        y: 84,
+        rotate: -6,
+        scale: 1.04,
+        mobileX: -122,
+        mobileY: 82,
+        mobileScale: 0.78,
+      },
+      {
+        id: 'cd-2',
+        label: 'Cracked Black Seeds',
+        image: '/spices/cardamom/spice-2.webp',
+        icon: 'black-seeds',
+        side: 'right',
+        x: 220,
+        y: -92,
+        rotate: 10,
+        scale: 1.04,
+        mobileX: 122,
+        mobileY: -92,
+        mobileScale: 0.78,
+      },
+      {
+        id: 'cd-4',
+        label: 'Aromatic Green Husk',
+        image: '/spices/cardamom/spice-4.webp',
+        icon: 'green-husk',
+        side: 'right',
+        x: 222,
+        y: 86,
+        rotate: 8,
+        scale: 1.02,
+        mobileX: 122,
+        mobileY: 82,
+        mobileScale: 0.76,
+      },
+    ],
+  },
+];

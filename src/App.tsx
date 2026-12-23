@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { FlavorShowcase } from './components/FlavorShowcase';
 import { Navbar } from './components/Navbar';
 import { ScrollHero } from './components/ScrollHero';
 import { Sections } from './components/Sections';
@@ -93,6 +94,7 @@ export function App() {
           onNavVisibilityChange={handleNavVisibilityChange}
           onBelowHeroChange={handleBelowHeroChange}
         />
+        <FlavorShowcase />
         <Sections />
       </main>
     </>

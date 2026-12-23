@@ -178,10 +178,10 @@ a {
   background-color: var(--gold-bright);
 }
 
-/* Scroll-driven hero */
+/* Scroll-driven hero: 0..300vh plays video to 100%, 300..400vh Page 2 curtain slides over finished logo, 400..600vh 2x lock */
 .scroll-hero {
   position: relative;
-  block-size: 400vh;
+  block-size: 500vh;
   background-color: var(--bg);
 }
 
