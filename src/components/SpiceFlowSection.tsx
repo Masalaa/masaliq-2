@@ -212,10 +212,9 @@ export function SpiceFlowSection() {
                     <p className="flow-step__desc">{step.desc}</p>
                   </div>
 
-                  {/* Black Circular Obsidian Container (revealed strictly when touched by flow!) */}
+                  {/* Borderless Floating 3D Gold Element With All-Around Glow Aura */}
                   <div className="flow-orb" aria-hidden="true">
                     <span className="flow-orb__aura" />
-                    <span className="flow-orb__core" />
                   </div>
                 </li>
               );
