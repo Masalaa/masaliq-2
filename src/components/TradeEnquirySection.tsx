@@ -95,40 +95,61 @@ export function TradeEnquirySection() {
       className="enquire-section"
       aria-labelledby="enquire-heading"
     >
-      <div className="trade-container enquire-mini-wrap">
-        <header className="enquire-mini-header">
-          <p className="trade-eyebrow">Direct Export Desk</p>
-          <h2 id="enquire-heading" className="trade-heading">
-            Enquire to Order
+      <div className="trade-container enquire-split">
+        {/* Left Editorial Column */}
+        <div className="enquire-editorial">
+          <p className="trade-eyebrow">Private Trade Desk</p>
+          <h2 id="enquire-heading" className="enquire-title">
+            Begin a Direct Supply Conversation
           </h2>
-          <p className="enquire-mini-sub">
-            Tap the spices you want, leave your name and email, and we’ll reply within 24 hours with samples and landed US pricing.
+          <p className="enquire-lead">
+            From evaluation samples to container lots — select your spices, share two details, and our Kerala export desk responds within 24 hours.
           </p>
-        </header>
 
-        {summary ? (
-          <div className="enquire-receipt" role="status" aria-live="polite">
-            <span className="enquire-receipt__mark" aria-hidden="true">&#10022;</span>
-            <p className="enquire-confirm__eyebrow">Request Logged</p>
-            <h3 className="enquire-confirm__title">
-              {summary.result.referenceId}
-            </h3>
-            <p className="enquire-confirm__body">
-              Thank you, {summary.name}. Our Kerala export desk will follow up within 24 hours with tailored pricing and sample options.
-            </p>
-            <div className="enquire-receipt__chips">
-              {(summary.spices.length > 0 ? summary.spices : ['All 5 Spices']).map((s) => (
-                <span key={s} className="enquire-receipt__chip">
-                  {s}
-                </span>
-              ))}
-              {summary.formats.map((f) => (
-                <span key={f} className="enquire-receipt__chip is-gold">
-                  {f}
-                </span>
-              ))}
+          <dl className="enquire-notes">
+            <div>
+              <dt>Origin</dt>
+              <dd>Direct partner estates across Kerala &amp; Malabar</dd>
             </div>
-            <div className="enquire-receipt__actions">
+            <div>
+              <dt>Formats</dt>
+              <dd>Whole raw, custom-mesh cold-ground &amp; private label</dd>
+            </div>
+            <div>
+              <dt>Export Desk</dt>
+              <dd>
+                <a href="mailto:export@masaliqspices.com">
+                  export@masaliqspices.com
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        {/* Right Minimal Open Form Column (NO boxy cards) */}
+        <div className="enquire-panel">
+          {summary ? (
+            <div className="enquire-receipt" role="status" aria-live="polite">
+              <span className="enquire-receipt__mark" aria-hidden="true">&#10022;</span>
+              <p className="enquire-confirm__eyebrow">Enquiry Logged</p>
+              <h3 className="enquire-confirm__title">
+                {summary.result.referenceId}
+              </h3>
+              <p className="enquire-confirm__body">
+                Thank you, {summary.name}. Expect tailored US landed pricing and sample options within 24 hours.
+              </p>
+              <div className="enquire-receipt__chips">
+                {(summary.spices.length > 0 ? summary.spices : ['All 5 Spices']).map((s) => (
+                  <span key={s} className="enquire-receipt__chip">
+                    {s}
+                  </span>
+                ))}
+                {summary.formats.map((f) => (
+                  <span key={f} className="enquire-receipt__chip is-gold">
+                    {f}
+                  </span>
+                ))}
+              </div>
               <button
                 type="button"
                 className="btn-outline-gold"
@@ -136,133 +157,132 @@ export function TradeEnquirySection() {
               >
                 New Enquiry
               </button>
-              <a className="enquire-fallback-link" href="mailto:export@masaliqspices.com">
-                export@masaliqspices.com
-              </a>
             </div>
-          </div>
-        ) : (
-          <form className="enquire-mini-form" onSubmit={handleSubmit}>
-            {/* Step 1: Visual Product Chips with real mini spice cutouts */}
-            <div className="enquire-visual-picker" role="group" aria-label="Select spices">
-              {FLAVORS.map((flavor) => {
-                const active = selectedSpices.includes(flavor.name);
-                return (
+          ) : (
+            <form className="enquire-form-clean" onSubmit={handleSubmit}>
+              {/* 01 Select Spices */}
+              <div className="enq-block">
+                <p className="enq-step-label">
+                  <span>01</span> Select Spices
+                </p>
+                <div className="enq-spice-list" role="group" aria-label="Select spices">
+                  {FLAVORS.map((flavor) => {
+                    const active = selectedSpices.includes(flavor.name);
+                    return (
+                      <button
+                        key={flavor.id}
+                        type="button"
+                        aria-pressed={active}
+                        className={`enq-spice-tag${active ? ' is-active' : ''}`}
+                        onClick={() => toggleSpice(flavor.name)}
+                      >
+                        <span className="enq-spice-tag__dot" aria-hidden="true" />
+                        <span>{flavor.shortName}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 02 Format */}
+              <div className="enq-block">
+                <p className="enq-step-label">
+                  <span>02</span> Format
+                </p>
+                <div className="enq-format-row" role="group" aria-label="Preferred format">
+                  {FORMAT_OPTIONS.map((fmt) => {
+                    const active = selectedFormats.includes(fmt);
+                    return (
+                      <button
+                        key={fmt}
+                        type="button"
+                        aria-pressed={active}
+                        className={`enq-format-btn${active ? ' is-active' : ''}`}
+                        onClick={() => toggleFormat(fmt)}
+                      >
+                        {fmt}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 03 Minimal Contact */}
+              <div className="enq-block">
+                <p className="enq-step-label">
+                  <span>03</span> Your Details
+                </p>
+                <div className="enq-inputs-grid">
+                  <div className="u-field">
+                    <label htmlFor="enq-name">Name *</label>
+                    <input
+                      id="enq-name"
+                      name="name"
+                      type="text"
+                      required
+                      autoComplete="name"
+                      placeholder="Alex Rivera"
+                    />
+                  </div>
+                  <div className="u-field">
+                    <label htmlFor="enq-email">Work Email *</label>
+                    <input
+                      id="enq-email"
+                      name="email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      placeholder="alex@company.com"
+                    />
+                  </div>
+                  <div className="u-field u-field--span">
+                    <label htmlFor="enq-company">Company or US City (Optional)</label>
+                    <input
+                      id="enq-company"
+                      name="company"
+                      type="text"
+                      autoComplete="organization"
+                      placeholder="e.g., Provision Co. · New York"
+                    />
+                  </div>
+                </div>
+
+                {showNote ? (
+                  <div className="u-field enq-note-open">
+                    <label htmlFor="enq-msg">Volume, Mesh Size or Notes</label>
+                    <textarea
+                      id="enq-msg"
+                      name="message"
+                      rows={2}
+                      placeholder="e.g., 50 kg trial lot, 60-mesh powder, target timeline"
+                    />
+                  </div>
+                ) : (
                   <button
-                    key={flavor.id}
                     type="button"
-                    aria-pressed={active}
-                    className={`spice-pick${active ? ' is-active' : ''}`}
-                    style={{ '--pick-glow': flavor.glowColor } as React.CSSProperties}
-                    onClick={() => toggleSpice(flavor.name)}
+                    className="enq-add-note"
+                    onClick={() => setShowNote(true)}
                   >
-                    <span className="spice-pick__img" aria-hidden="true">
-                      <img src={flavor.ingredients[0].image} alt="" loading="lazy" />
-                    </span>
-                    <span className="spice-pick__name">{flavor.shortName}</span>
-                    <span className="spice-pick__check" aria-hidden="true">
-                      {active ? '✓' : '+'}
-                    </span>
+                    + Add volume or custom specifications
                   </button>
-                );
-              })}
-            </div>
-
-            {/* Step 2: Single-Line Format Switcher */}
-            <div className="format-strip" role="group" aria-label="Preferred format">
-              {FORMAT_OPTIONS.map((fmt) => {
-                const active = selectedFormats.includes(fmt);
-                return (
-                  <button
-                    key={fmt}
-                    type="button"
-                    aria-pressed={active}
-                    className={`format-chip${active ? ' is-active' : ''}`}
-                    onClick={() => toggleFormat(fmt)}
-                  >
-                    {fmt}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Step 3: Minimalist 3-Field Identity Bar */}
-            <div className="enquire-mini-fields">
-              <div className="u-field">
-                <label htmlFor="enq-name">Your Name *</label>
-                <input
-                  id="enq-name"
-                  name="name"
-                  type="text"
-                  required
-                  autoComplete="name"
-                  placeholder="Alex Rivera"
-                />
+                )}
               </div>
 
-              <div className="u-field">
-                <label htmlFor="enq-email">Work Email *</label>
-                <input
-                  id="enq-email"
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder="alex@brand.com"
-                />
-              </div>
+              {errorMsg && (
+                <p className="enquire-error" role="alert">
+                  {errorMsg}
+                </p>
+              )}
 
-              <div className="u-field">
-                <label htmlFor="enq-company">Company / City</label>
-                <input
-                  id="enq-company"
-                  name="company"
-                  type="text"
-                  autoComplete="organization"
-                  placeholder="Optional"
-                />
-              </div>
-            </div>
-
-            {/* Optional Expandable Note (keeps viewport razor-minimal!) */}
-            {showNote ? (
-              <div className="u-field enquire-note-open">
-                <label htmlFor="enq-msg">Volume, Mesh Size or Timeline (Optional)</label>
-                <textarea
-                  id="enq-msg"
-                  name="message"
-                  rows={2}
-                  placeholder="e.g., 50 kg trial lot to New York, 60-mesh powder"
-                />
-              </div>
-            ) : (
-              <div className="enquire-note-toggle-row">
-                <button
-                  type="button"
-                  className="enquire-note-toggle"
-                  onClick={() => setShowNote(true)}
-                >
-                  + Add volume or custom note
+              <div className="enq-submit-bar">
+                <button type="submit" className="btn-gold enq-submit-btn" disabled={submitting}>
+                  {submitting ? 'Sending…' : 'Request Private Quote →'}
                 </button>
+                <span className="enq-reply-time">Replies within 24 hours</span>
               </div>
-            )}
-
-            {errorMsg && (
-              <p className="enquire-error" role="alert">
-                {errorMsg}
-              </p>
-            )}
-
-            <div className="enquire-mini-actions">
-              <button type="submit" className="btn-gold enquire-mini-btn" disabled={submitting}>
-                {submitting ? 'Sending…' : 'Request Quote →'}
-              </button>
-              <a className="enquire-fallback-link" href="mailto:export@masaliqspices.com">
-                or email export@masaliqspices.com
-              </a>
-            </div>
-          </form>
-        )}
+            </form>
+          )}
+        </div>
       </div>
     </section>
   );
